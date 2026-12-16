@@ -1,0 +1,13 @@
+# Liste blanche : rien n'est publié sans figurer ici.
+*
+!.gitignore
+!README.md
+!CONDITIONS.md
+!LICENCES-TIERCES.txt
+!LISEZMOI.txt
+!compiler.ps1
+!creer-installeur.ps1
+!src/
+!src/*.cs
+!installeur/
+!installeur/*.cs

@@ -1,0 +1,33 @@
+BETON AMIS - jouer à BETON BRUTAL entre amis
+
+INSTALLATION (chaque joueur)
+Ferme le jeu, lance BetonAmis.exe, clique sur Installer.
+
+JOUER
+- Il faut être amis sur Steam.
+- F1 : ouvre le panneau. L'hôte clique sur "Créer un salon", puis "Inviter des amis (Steam)".
+- Les amis acceptent l'invitation. Sinon : l'hôte clique sur "Copier le code du salon",
+  l'envoie, et les amis le collent dans "Code" puis "Rejoindre".
+- T : chat (Entrée envoie, Échap annule).
+- On ne voit le personnage d'un ami que s'il est sur la même carte.
+- Chaque joueur reçoit automatiquement une couleur différente.
+- La jauge à droite montre la hauteur de chacun sur la tour.
+- Personne ne peut pousser personne : les personnages se traversent.
+
+TÉLÉPORTATION
+Seulement en mode entraînement (Practice) : panneau F1 > "Aller vers".
+En entraînement, aucun temps n'est envoyé au classement. Entrer dans ce mode
+abandonne la course en cours (le jeu demande confirmation).
+
+CARTES
+- BETON BATH : chaque joueur doit posséder le DLC.
+- Cartes personnalisées : chacun doit charger la même carte.
+
+ENLEVER LE MOD
+Ferme le jeu, relance BetonAmis.exe (une copie est dans le dossier du jeu), clique sur Désinstaller.
+
+Tout le monde doit avoir la même version du mod.
+Le mod utilise BepInEx 5.4.23.6 (https://github.com/BepInEx/BepInEx).
+
+Projet amateur non officiel, fourni sans aucune garantie. Conditions :
+https://github.com/Robert229919/beton-amis/blob/main/CONDITIONS.md
