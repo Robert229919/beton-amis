@@ -49,7 +49,8 @@ namespace BetonAmis
 
         // Mesurés sur notre propre personnage : ils valent pour tous les joueurs.
         private float groundOffset = 0.8f;
-        private float eyeHeight = 1.6f;
+        private float bodyHeight = 1.75f;
+        private bool measured;
 
         private Vector3 fakeAnchor;
 
@@ -222,17 +223,18 @@ namespace BetonAmis
 
         private static int HeightOf(PlayerController player) => Mathf.FloorToInt(player.ct.position.y - 0.5f);
 
+        // Taille tirée du corps du joueur, identique chez tout le monde. Une mesure jusqu'au sol
+        // donnait un géant quand on se tenait au bord d'une marche.
         private void Measure(PlayerController player)
         {
-            if (!player.isGrounded || player.IsFlying || player.IsFrozen) return;
-            if (!Physics.Raycast(player.ct.position, Vector3.down, out var hit, 3f, player.groundMask, QueryTriggerInteraction.Ignore)) return;
-            float eye = player.cam.transform.position.y - hit.point.y;
-            // On garde la posture debout (la plus haute observée).
-            if (!player.isSneaking && eye > 0.5f && eye < 4f)
-            {
-                groundOffset = hit.distance;
-                eyeHeight = eye;
-            }
+            if (measured || player.isSneaking || player.Collider == null) return;
+            var bounds = player.Collider.bounds;
+            if (bounds.size.y < 0.5f) return;
+            measured = true;
+            bodyHeight = bounds.size.y;
+            groundOffset = player.ct.position.y - bounds.min.y;
+            float ground = Physics.Raycast(player.ct.position, Vector3.down, out var hit, 3f, player.groundMask, QueryTriggerInteraction.Ignore) ? hit.distance : -1f;
+            Plugin.Log.LogInfo("Taille du personnage : " + bodyHeight + ", centre-pieds : " + groundOffset + ", sol : " + ground);
         }
 
         private void Update()
@@ -266,7 +268,7 @@ namespace BetonAmis
             {
                 var remote = pair.Value;
                 bool visible = player != null && map != "" && remote.Map == map && Time.unscaledTime - remote.LastSeen < 3f;
-                if (visible && remote.Avatar == null) remote.Avatar = new Avatar(remote.Name, eyeHeight + 0.15f);
+                if (visible && remote.Avatar == null) remote.Avatar = new Avatar(remote.Name, bodyHeight);
                 if (remote.Avatar == null) continue;
                 if (pair.Key != FakeId) remote.Color = ColorOf(pair.Key);
                 if (visible) remote.Avatar.Set(remote.Position + Vector3.down * groundOffset, remote.Yaw, remote.Color);
