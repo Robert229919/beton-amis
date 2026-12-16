@@ -13,7 +13,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Beton Amis")]
 [assembly: AssemblyProduct("Beton Amis")]
-[assembly: AssemblyVersion("1.2.1.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
 
 static class Programme
 {
@@ -259,7 +259,7 @@ static class Programme
         string copie = Path.GetFullPath(Path.Combine(dossier, NomCopie));
         if (!copie.Equals(Path.GetFullPath(Application.ExecutablePath), StringComparison.OrdinalIgnoreCase))
             File.Copy(Application.ExecutablePath, copie, true);
-        return "Mod installé. Lance le jeu, puis appuie sur F1.";
+        return "Mod installé. Lance le jeu : F1, ou le bouton « Beton Amis » en bas du menu.";
     }
 
     static string Retirer(string dossier)

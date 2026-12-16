@@ -10,10 +10,11 @@ namespace BetonAmis
     public class Plugin : BaseUnityPlugin
     {
         public const string Id = "fr.betonamis.coop";
-        public const string Version = "1.2.1";
+        public const string Version = "1.3.0";
 
         internal static ManualLogSource Log;
         internal static ConfigEntry<UnityEngine.InputSystem.Key> PanelKey;
+        internal static ConfigEntry<Modifiers> PanelModifiers;
         internal static ConfigEntry<UnityEngine.InputSystem.Key> ChatKey;
 
         /// <summary>Vrai après une téléportation au-dessus de la hauteur autorisée en entraînement.</summary>
@@ -26,6 +27,7 @@ namespace BetonAmis
         {
             Log = Logger;
             PanelKey = Config.Bind("Touches", "Panneau", UnityEngine.InputSystem.Key.F1, "Ouvre le panneau multijoueur.");
+            PanelModifiers = Config.Bind("Touches", "PanneauModificateurs", Modifiers.Aucun, "Ctrl, Maj ou Alt à tenir avec la touche du panneau.");
             ChatKey = Config.Bind("Touches", "Chat", UnityEngine.InputSystem.Key.T, "Ouvre le chat.");
 
             new Harmony(Id).PatchAll(typeof(Plugin).Assembly);

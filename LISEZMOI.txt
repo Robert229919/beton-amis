@@ -5,7 +5,9 @@ Ferme le jeu, lance BetonAmis.exe, clique sur Installer.
 
 JOUER
 - Il faut être amis sur Steam.
-- F1 : ouvre le panneau. L'hôte clique sur "Créer un salon", puis "Inviter des amis (Steam)".
+- F1 : ouvre le panneau. Pas de F1 ? Clique sur "Beton Amis" en bas à gauche du menu,
+  puis "Ouvrir avec... Changer" et appuie sur la touche ou le raccourci de ton choix.
+- L'hôte clique sur "Créer un salon", puis "Inviter des amis (Steam)".
 - Les amis acceptent l'invitation. Sinon : l'hôte clique sur "Copier le code du salon",
   l'envoie, et les amis le collent dans "Code" puis "Rejoindre".
 - T : chat (Entrée envoie, Échap annule).

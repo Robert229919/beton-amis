@@ -152,6 +152,11 @@ namespace BetonAmis
             string map = CurrentMap();
             if (map != "" && (lobby.HasValue || remotes.Count > 0)) DrawGauge(width, height, map);
 
+            // Dans les menus, un bouton ouvre le panneau : utile si la touche manque sur le clavier.
+            if (!panelOpen && !chatOpen && map == "" &&
+                GUI.Button(new Rect(20f, height - 44f, 250f, 32f), "BETON AMIS  (" + ShortcutName() + ")", outline))
+                OpenPanel();
+
             if (panelOpen)
             {
                 Cursor.lockState = CursorLockMode.None;
@@ -189,7 +194,7 @@ namespace BetonAmis
             bool others = remotes.Count > 0;
             bool hint = others && !CanTeleport;
 
-            float h = 10f + 12f + 40f + 24f + 8f + 40f + 8f + 34f + 14f + entries.Count * 35f + (hint ? 46f : 0f) + 10f + 32f + 14f;
+            float h = 10f + 12f + 40f + 24f + 8f + 40f + 8f + 34f + 14f + entries.Count * 35f + (hint ? 46f : 0f) + 10f + 32f + 8f + 32f + 14f;
             // Petite glissade à l'ouverture.
             float t = Mathf.Clamp01((Time.unscaledTime - panelOpenedAt) / 0.16f);
             float x = Mathf.Lerp(-PanelWidth, 20f, 1f - (1f - t) * (1f - t));
@@ -247,7 +252,10 @@ namespace BetonAmis
             cy += 10f;
 
             if (GUI.Button(new Rect(left, cy, half, 32f), remotes.ContainsKey(FakeId) ? "RETIRER L'AMI FICTIF" : "AMI FICTIF (ESSAI)", outline)) ToggleFake();
-            if (GUI.Button(new Rect(left + half + 8f, cy, half, 32f), "FERMER (" + Plugin.PanelKey.Value + ")", outline)) ClosePanel();
+            if (GUI.Button(new Rect(left + half + 8f, cy, half, 32f), "FERMER", outline)) ClosePanel();
+            cy += 40f;
+            var binding = rebinding ? "APPUIE SUR UNE TOUCHE... (ÉCHAP : ANNULER)" : "OUVRIR AVEC : " + ShortcutName() + "  -  CHANGER";
+            if (GUI.Button(new Rect(left, cy, inner, 32f), binding, outline)) rebinding = !rebinding;
 
             if (target != null) Teleport(target);
         }

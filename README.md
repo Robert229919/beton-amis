@@ -11,7 +11,7 @@ Un petit mod pour voir ses amis grimper sur la même carte de BETON BRUTAL.
 - Personnage et pseudo de chaque ami, une couleur différente pour chacun (8 joueurs au plus).
 - Jauge de la tour avec la hauteur de chacun, et chat.
 - Téléportation vers un ami, en mode entraînement seulement : aucun temps n'est alors envoyé au classement.
-- F1 ouvre le panneau et met votre chrono en pause, T ouvre le chat.
+- F1 ouvre le panneau et met votre chrono en pause, T ouvre le chat. La touche d'ouverture se change en jeu (touche seule ou avec Ctrl, Maj, Alt), et un bouton dans le menu ouvre aussi le panneau.
 
 ## Installation (Windows)
 

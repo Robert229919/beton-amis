@@ -162,7 +162,7 @@ namespace BetonAmis
         {
             lobby = l;
             status = "Dans le salon.";
-            AddChat("* Salon prêt. " + Plugin.ChatKey.Value + " pour écrire, " + Plugin.PanelKey.Value + " pour le panneau.");
+            AddChat("* Salon prêt. " + Plugin.ChatKey.Value + " pour écrire, " + ShortcutName() + " pour le panneau.");
         }
 
         private void Leave()
@@ -448,7 +448,13 @@ namespace BetonAmis
 
             if (chatOpen) return; // Entrée et Échap sont gérés par la zone de saisie.
 
-            if (keyboard[Plugin.PanelKey.Value].wasPressedThisFrame)
+            if (rebinding)
+            {
+                CaptureShortcut(keyboard);
+                return;
+            }
+
+            if (PanelShortcutPressed(keyboard))
             {
                 if (panelOpen) ClosePanel(); else OpenPanel();
             }
@@ -513,6 +519,7 @@ namespace BetonAmis
         {
             if (!panelOpen) return;
             panelOpen = false;
+            rebinding = false;
             PauseTimer(false);
             UnblockGame();
         }
