@@ -247,6 +247,8 @@ namespace BetonAmis
             if (player != null) Measure(player);
 
             Keys();
+            // Le jeu peut changer d'écran entre-temps : le voile doit rester au-dessus.
+            if (panelOpen || chatOpen) RaiseShields();
             AssignColors();
             Receive();
             Send(player);
@@ -467,6 +469,7 @@ namespace BetonAmis
             var player = Player;
             froze = player != null && CurrentMap() != "" && !player.IsFrozen;
             if (froze) player.Freeze(true);
+            RaiseShields();
             disabledMaps.Clear();
             if (PlayerInput.InputMap == null) return;
             foreach (var map in PlayerInput.InputMap.asset.actionMaps)
@@ -479,6 +482,7 @@ namespace BetonAmis
 
         private void UnblockGame()
         {
+            DropShields();
             foreach (var map in disabledMaps) map.Enable();
             disabledMaps.Clear();
             if (froze && Player != null) Player.Freeze(false);

@@ -10,7 +10,7 @@ namespace BetonAmis
     public class Plugin : BaseUnityPlugin
     {
         public const string Id = "fr.betonamis.coop";
-        public const string Version = "1.2.0";
+        public const string Version = "1.2.1";
 
         internal static ManualLogSource Log;
         internal static ConfigEntry<UnityEngine.InputSystem.Key> PanelKey;
