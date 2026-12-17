@@ -19,14 +19,20 @@ namespace BetonAmis
         private readonly GameObject root;
         private readonly Transform body;
         private readonly Material material;
+        private readonly Material dark;
         private readonly TextMeshPro plate;
         private Vector3 target;
         private float targetYaw;
         private bool placed;
         private int colorIndex = -1;
+        private bool scouting;
+        private readonly string name;
+        private Material ghost, ghostDark;
+        private Renderer visor;
 
         public Avatar(string name, float height)
         {
+            this.name = name;
             root = new GameObject("BetonAmis_" + name);
             Object.DontDestroyOnLoad(root);
             body = new GameObject("Corps").transform;
@@ -36,9 +42,11 @@ namespace BetonAmis
             float r = height * 0.18f;
             Part(PrimitiveType.Capsule, new Vector3(0f, height * 0.36f, 0f), new Vector3(r * 2f, height * 0.36f, r * 2f), material);
             Part(PrimitiveType.Sphere, new Vector3(0f, height * 0.85f, 0f), Vector3.one * height * 0.30f, material);
-            var dark = new Material(material);
+            dark = new Material(material);
             Paint(dark, new Color(0.05f, 0.05f, 0.07f));
             Part(PrimitiveType.Cube, new Vector3(0f, height * 0.87f, height * 0.13f), new Vector3(height * 0.20f, height * 0.07f, height * 0.06f), dark);
+            var renderers = body.GetComponentsInChildren<Renderer>(true);
+            visor = renderers[renderers.Length - 1];
 
             var ghost = GhostManager.Instance != null ? GhostManager.Instance.ghostPrefab : null;
             var source = ghost != null ? ghost.GetComponentInChildren<TextMeshPro>(true) : null;
@@ -94,7 +102,24 @@ namespace BetonAmis
             }
         }
 
-        public void Set(Vector3 feet, float yaw, int color)
+        /// <summary>En mode scout, l'ami n'est qu'une caméra : on le montre translucide.</summary>
+        private void Ghostly(bool on)
+        {
+            var renderers = body.GetComponentsInChildren<Renderer>(true);
+            if (on && ghost == null)
+            {
+                var shader = Shader.Find("Sprites/Default");
+                if (shader == null) return;
+                ghost = new Material(shader);
+                ghostDark = new Material(shader) { color = new Color(0.05f, 0.05f, 0.07f, 0.45f) };
+            }
+            if (on) ghost.color = new Color(Palette[colorIndex].r, Palette[colorIndex].g, Palette[colorIndex].b, 0.28f);
+            foreach (var renderer in renderers)
+                renderer.sharedMaterial = renderer == visor ? (on ? ghostDark : dark) : (on ? ghost : material);
+            if (plate != null) plate.text = on ? name + "  (scout)" : name;
+        }
+
+        public void Set(Vector3 feet, float yaw, int color, bool isScouting)
         {
             target = feet;
             targetYaw = yaw;
@@ -102,6 +127,12 @@ namespace BetonAmis
             {
                 colorIndex = color;
                 Paint(material, Palette[Mathf.Clamp(color, 0, Palette.Length - 1)]);
+                if (scouting) Ghostly(true);
+            }
+            if (isScouting != scouting)
+            {
+                scouting = isScouting;
+                Ghostly(isScouting);
             }
         }
 

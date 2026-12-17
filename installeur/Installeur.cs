@@ -13,7 +13,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Beton Amis")]
 [assembly: AssemblyProduct("Beton Amis")]
-[assembly: AssemblyVersion("1.3.1.0")]
+[assembly: AssemblyVersion("1.4.0.0")]
 
 static class Programme
 {
@@ -103,9 +103,13 @@ static class Programme
         var principal = Bouton("", new Rectangle(20, 194, 520, 40), true);
         var miseAJour = Bouton("Mettre à jour", new Rectangle(370, 194, 170, 40), false);
 
+        // Après une action réussie, le bouton principal ne fait plus que fermer le programme.
+        bool termine = false;
+
         // Les boutons suivent ce qui est réellement présent dans le dossier choisi.
         Action actualiser = delegate
         {
+            termine = false;
             string jeu = chemin.Text;
             bool trouve = jeu.Length > 0 && File.Exists(Path.Combine(jeu, Executable));
             bool installe = trouve && EstInstalle(jeu);
@@ -126,6 +130,11 @@ static class Programme
             actualiser();
             etat.ForeColor = ok ? Color.FromArgb(120, 224, 140) : Color.FromArgb(255, 120, 100);
             etat.Text = resultat;
+            if (!ok) return;
+            termine = true;
+            principal.Text = "Terminer";
+            principal.Width = 520;
+            miseAJour.Visible = false;
         };
 
         parcourir.Click += delegate
@@ -139,7 +148,7 @@ static class Programme
                 }
             }
         };
-        principal.Click += delegate { lancer(EstInstalle(chemin.Text)); };
+        principal.Click += delegate { if (termine) f.Close(); else lancer(EstInstalle(chemin.Text)); };
         miseAJour.Click += delegate { lancer(false); };
 
         f.Controls.AddRange(new Control[] { bande, titre, explication, chemin, parcourir, etat, principal, miseAJour });
@@ -152,21 +161,11 @@ static class Programme
         return !string.IsNullOrEmpty(dossier) && File.Exists(Path.Combine(dossier, Plugin));
     }
 
-    /// <summary>Le mod installé est-il identique à celui que contient ce programme ?</summary>
+    /// <summary>Le mod installé est-il au moins aussi récent que celui de ce programme ? (Il se met aussi à jour depuis le jeu.)</summary>
     static bool AJour(string dossier)
     {
-        using (var flux = Assembly.GetExecutingAssembly().GetManifestResourceStream("mod.zip"))
-        using (var zip = new ZipArchive(flux, ZipArchiveMode.Read))
-        {
-            foreach (var entree in zip.Entries)
-            {
-                if (!entree.FullName.Replace('/', '\\').Equals(Plugin, StringComparison.OrdinalIgnoreCase)) continue;
-                var contenu = new MemoryStream();
-                using (var source = entree.Open()) source.CopyTo(contenu);
-                return Convert.ToBase64String(contenu.ToArray()) == Convert.ToBase64String(File.ReadAllBytes(Path.Combine(dossier, Plugin)));
-            }
-        }
-        return true;
+        var installee = AssemblyName.GetAssemblyName(Path.GetFullPath(Path.Combine(dossier, Plugin))).Version;
+        return installee >= Assembly.GetExecutingAssembly().GetName().Version;
     }
 
     static Button Bouton(string texte, Rectangle zone, bool principal)
@@ -267,6 +266,7 @@ static class Programme
         string plugin = Path.Combine(dossier, Plugin);
         bool present = File.Exists(plugin);
         if (present) File.Delete(plugin);
+        File.Delete(plugin + ".old");
 
         string bepinex = Path.Combine(dossier, "BepInEx");
         bool autresMods = false;

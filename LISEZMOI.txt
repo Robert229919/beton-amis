@@ -1,7 +1,8 @@
 BETON AMIS - jouer à BETON BRUTAL entre amis
 
 INSTALLATION (chaque joueur)
-Ferme le jeu, lance BetonAmis.exe, clique sur Installer.
+Ferme le jeu, lance BetonAmis.exe, clique sur Installer, puis Terminer.
+Ensuite le mod propose lui-même les mises à jour au lancement du jeu.
 
 JOUER
 - Il faut être amis sur Steam.
@@ -16,10 +17,16 @@ JOUER
 - La jauge à droite montre la hauteur de chacun sur la tour.
 - Personne ne peut pousser personne : les personnages se traversent.
 
+REPARTIR ENSEMBLE
+Panneau > "Repartir de zéro ensemble". Chacun accepte, puis tout le monde repart en bas
+avec le chrono à zéro après 3 secondes. La partie en cours est effacée.
+
 TÉLÉPORTATION
-Seulement en mode entraînement (Practice) : panneau F1 > "Aller vers".
-En entraînement, aucun temps n'est envoyé au classement. Entrer dans ce mode
-abandonne la course en cours (le jeu demande confirmation).
+Panneau > "Aller vers". Hors entraînement, le mod prévient puis passe ta partie en
+mode entraînement : son temps n'est jamais enregistré ni envoyé au classement.
+
+MODE SCOUT
+Un ami en mode scout apparaît translucide.
 
 CARTES
 - BETON BATH : chaque joueur doit posséder le DLC.

@@ -1,33 +1,47 @@
 # Beton Amis
 
-> **Projet amateur, fait pour le fun, uniquement pour jouer entre amis.**
-> Non officiel, non affilié aux créateurs de BETON BRUTAL ni à Valve. Aucune garantie : vous l'utilisez à vos risques, et l'auteur se désolidarise de tout problème, dans les limites permises par la loi. Lisez les [conditions d'utilisation](CONDITIONS.md) avant d'installer.
+**Grimpez BETON BRUTAL à plusieurs.** Ce petit mod vous montre vos amis sur la même carte, avec leur pseudo et leur couleur, à distance et sans rien configurer.
 
-Un petit mod pour voir ses amis grimper sur la même carte de BETON BRUTAL.
+![Deux amis vus en jeu, dont un en mode scout](docs/jeu.jpg)
 
-## Ce qu'il fait
+## Ce qu'on peut faire
 
-- Salon Steam avec invitation : pas de port à ouvrir ni d'adresse IP à donner.
-- Personnage et pseudo de chaque ami, une couleur différente pour chacun (8 joueurs au plus).
-- Jauge de la tour avec la hauteur de chacun, et chat.
-- Téléportation vers un ami, en mode entraînement seulement : aucun temps n'est alors envoyé au classement.
-- F1 ouvre le panneau et met votre chrono en pause, T ouvre le chat. La touche d'ouverture se change en jeu (touche seule ou avec Ctrl, Maj, Alt), et un bouton dans le menu ouvre aussi le panneau.
+- **Jouer ensemble** : invitation Steam, jusqu'à 8 joueurs, aucun port à ouvrir ni adresse IP à donner.
+- **Se repérer** : personnage et pseudo de chacun, jauge de la tour avec les hauteurs, chat.
+- **Partir en même temps** : « Repartir de zéro ensemble » remet tout le monde en bas avec le chrono à zéro, après accord de chacun.
+- **Rejoindre un ami** : « Aller vers » vous téléporte à côté de lui.
+- **Voir qui est en scout** : un ami en mode scout apparaît translucide.
+- **Rester à jour** : le mod prévient au lancement quand une nouvelle version existe et l'installe en un clic.
 
-## Installation (Windows)
+![Le panneau du mod](docs/panneau.jpg)
 
-1. Téléchargez `BetonAmis.exe` depuis la page [Releases](../../releases/latest).
-2. Fermez le jeu, lancez le programme, cliquez sur **Installer**.
-3. Lancez le jeu et appuyez sur F1.
+## Installer (Windows)
 
-Relancer le programme permet de **désinstaller** (une copie est placée dans le dossier du jeu).
+1. Téléchargez `BetonAmis.exe` sur la page [Releases](../../releases/latest).
+2. Fermez le jeu, lancez le programme, cliquez sur **Installer**, puis **Terminer**.
+3. Lancez le jeu.
 
-Le programme n'est pas signé : Windows peut afficher « Windows a protégé votre ordinateur » et un antivirus peut réagir à `winhttp.dll`, qui sert à charger le mod. Si vous avez un doute, ne l'exécutez pas : le code source est ici et vous pouvez le compiler vous-même.
+Pour retirer le mod, relancez le programme (une copie est dans le dossier du jeu) et cliquez sur **Désinstaller**.
+
+Le programme n'est pas signé : Windows peut afficher « Windows a protégé votre ordinateur » et un antivirus peut réagir à `winhttp.dll`, qui sert à charger le mod. En cas de doute, ne l'exécutez pas : tout le code est ici et vous pouvez le compiler vous-même.
+
+## Jouer
+
+1. Soyez amis sur Steam, avec la même version du mod.
+2. Appuyez sur **F1** (ou cliquez sur « Beton Amis » en bas à gauche des menus).
+3. L'un clique sur **Créer un salon**, puis **Inviter des amis**. Les autres acceptent.
+
+| Action | Comment |
+|---|---|
+| Ouvrir le panneau (met votre chrono en pause) | F1, ou la touche de votre choix |
+| Écrire dans le chat | T, puis Entrée |
+| Changer la touche du panneau | « Ouvrir avec... Changer » dans le panneau |
+
+**Téléportation et classement.** Se téléporter fait passer votre partie en mode entraînement du jeu : son temps n'est jamais enregistré, ni sur votre PC ni au classement. Le mod vous prévient avant.
 
 ## État du projet
 
-Essayé en solo avec un « ami fictif ». **Pas encore essayé entre deux ordinateurs**, ni sur les cartes personnalisées ou BETON BATH.
-
-Tout le monde doit avoir la même version du mod et être ami sur Steam.
+Les positions, pseudos et couleurs ont été essayés entre deux PC. Le départ ensemble, la téléportation et le mode scout n'ont été essayés qu'avec des joueurs simulés. Les cartes personnalisées et BETON BATH n'ont pas été essayés.
 
 ## Compiler
 
@@ -41,6 +55,12 @@ Il faut le jeu, [BepInEx 5.4.23.6 x64](https://github.com/BepInEx/BepInEx/releas
 .\creer-installeur.ps1 -Chargeur <dossier où BepInEx a été décompressé seul>
 ```
 
-## Licences
+Licences des composants fournis : [LICENCES-TIERCES.txt](LICENCES-TIERCES.txt).
 
-Code de Beton Amis : voir [CONDITIONS.md](CONDITIONS.md) (usage personnel et non commercial). Composants distribués avec le mod : [LICENCES-TIERCES.txt](LICENCES-TIERCES.txt).
+## In English
+
+Unofficial mod to see your friends climbing the same BETON BRUTAL map: Steam invites, names and colours, chat, synchronised restart, teleport (practice mode only) and one-click updates. The in-game interface is in French. Download `BetonAmis.exe` from [Releases](../../releases/latest).
+
+---
+
+> **À savoir.** Projet amateur et gratuit, fait pour jouer entre amis. Il n'est ni officiel ni lié aux créateurs de BETON BRUTAL ou à Valve. Il est fourni sans garantie et vous l'utilisez sous votre responsabilité. Détails dans les [conditions d'utilisation](CONDITIONS.md).

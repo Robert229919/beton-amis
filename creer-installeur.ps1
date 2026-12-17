@@ -31,5 +31,6 @@ $commun = '/nologo', '/target:winexe', '/optimize', '/codepage:65001',
     '/r:System.IO.Compression.dll', '/r:System.IO.Compression.FileSystem.dll'
 
 & $csc @commun "/resource:$zip,mod.zip" "/out:$sortie\BetonAmis.exe" $source
+Copy-Item "$build\BetonAmis.dll" $sortie -Force
 if ($LASTEXITCODE -ne 0) { throw 'Installeur : échec.' }
 Get-ChildItem $sortie | ForEach-Object { '{0}  {1:N0} Ko' -f $_.Name, ($_.Length / 1KB) }

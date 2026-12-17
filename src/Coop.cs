@@ -12,9 +12,8 @@ namespace BetonAmis
     internal partial class Coop : MonoBehaviour
     {
         private const int Channel = 7;
-        private const byte Protocol = 2;
+        private const byte Protocol = 3;
         private const float SendInterval = 0.05f;
-        private const ulong FakeId = 1;
 
         private class Remote
         {
@@ -52,8 +51,6 @@ namespace BetonAmis
         private float bodyHeight = 1.75f;
         private bool measured;
 
-        private Vector3 fakeAnchor;
-
         private static bool SteamReady => SteamManager.Instance != null && SteamManager.Instance.initialized;
         private static PlayerController Player => GameModeManager.Instance != null ? GameModeManager.Instance.player : null;
 
@@ -76,7 +73,9 @@ namespace BetonAmis
             SteamMatchmaking.OnLobbyMemberDisconnected += OnLeft;
             SteamMatchmaking.OnChatMessage += (l, f, message) =>
             {
-                if (IsCurrent(l)) AddChat(f.Name + " : " + message);
+                if (!IsCurrent(l)) return;
+                if (message.StartsWith(SyncPrefix)) OnSync(f.Id.Value, f.Name, message.Substring(SyncPrefix.Length));
+                else AddChat(f.Name + " : " + message);
             };
             SteamFriends.OnGameLobbyJoinRequested += (l, friend) => Join(l.Id);
 
@@ -170,12 +169,14 @@ namespace BetonAmis
         {
             if (lobby.HasValue)
             {
-                foreach (var id in remotes.Keys)
-                    if (id != FakeId) SteamNetworking.CloseP2PSessionWithUser(id);
+                foreach (var id in remotes.Keys) SteamNetworking.CloseP2PSessionWithUser(id);
                 lobby.Value.Leave();
                 lobby = null;
                 status = "Aucun salon.";
             }
+            sync = null;
+            startAt = 0f;
+            teleportTarget = null;
             foreach (var remote in remotes.Values) remote.Avatar?.Destroy();
             remotes.Clear();
         }
@@ -185,6 +186,7 @@ namespace BetonAmis
             if (!IsCurrent(l)) return;
             AddChat("* " + friend.Name + " est parti");
             Remove(friend.Id.Value);
+            sync = null;
             if (IsOwner) lobby.Value.SetData(ColorKey(friend.Id.Value), "");
             SteamNetworking.CloseP2PSessionWithUser(friend.Id);
         }
@@ -196,18 +198,23 @@ namespace BetonAmis
             remotes.Remove(id);
         }
 
-        private void OnApplicationQuit() => Leave();
+        private void OnApplicationQuit()
+        {
+            // Steam peut déjà être fermé quand le jeu quitte : le salon se vide alors tout seul.
+            try { Leave(); }
+            catch (NullReferenceException) { }
+        }
 
         // ---------------------------------------------------------------- Jeu
 
         /// <summary>Carte en cours, ou chaîne vide si l'on n'est pas en train de jouer.</summary>
-        private static string CurrentMap()
+        private string CurrentMap()
         {
             var modes = GameModeManager.Instance;
             if (modes == null || !(modes.ActiveGameMode is MainGameMode || modes.ActiveGameMode is PracticeGameMode || modes.ActiveGameMode is CustomMapGameMode))
                 return "";
             var editor = MapEditor.Instance;
-            if (!(modes.ActiveGameMode is MainGameMode) && editor != null && !string.IsNullOrEmpty(editor.mapDirPath))
+            if (inCustomMap && editor != null && !string.IsNullOrEmpty(editor.mapDirPath))
                 return "perso:" + (editor.isDownloaded ? editor.downloadedMapID : editor.mapName);
             return "officielle:" + modes.stats.CurrentStatsMode;
         }
@@ -237,6 +244,8 @@ namespace BetonAmis
             Plugin.Log.LogInfo("Taille du personnage : " + bodyHeight + ", centre-pieds : " + groundOffset + ", sol : " + ground);
         }
 
+        private void Start() => StartCoroutine(CheckUpdate());
+
         private void Update()
         {
             if (!hooked)
@@ -248,13 +257,18 @@ namespace BetonAmis
             var player = Player;
             if (player != null) Measure(player);
 
+            // L'entraînement ne dit pas sur quelle carte on est : on garde celle d'où l'on vient.
+            var mode = GameModeManager.Instance != null ? GameModeManager.Instance.ActiveGameMode : null;
+            if (mode is MainGameMode) inCustomMap = false;
+            else if (mode is CustomMapGameMode) inCustomMap = true;
+
             Keys();
             // Le jeu peut changer d'écran entre-temps : le voile doit rester au-dessus.
-            if (panelOpen || chatOpen) RaiseShields();
+            if (panelOpen || chatOpen || updatePrompt) RaiseShields();
             AssignColors();
             Receive();
             Send(player);
-            UpdateFake(player);
+            UpdateSync();
 
             var practicing = GameModeManager.Instance != null && GameModeManager.Instance.ActiveGameMode is PracticeGameMode;
             if (!practicing) Plugin.HeightLimitLifted = false;
@@ -270,8 +284,8 @@ namespace BetonAmis
                 bool visible = player != null && map != "" && remote.Map == map && Time.unscaledTime - remote.LastSeen < 3f;
                 if (visible && remote.Avatar == null) remote.Avatar = new Avatar(remote.Name, bodyHeight);
                 if (remote.Avatar == null) continue;
-                if (pair.Key != FakeId) remote.Color = ColorOf(pair.Key);
-                if (visible) remote.Avatar.Set(remote.Position + Vector3.down * groundOffset, remote.Yaw, remote.Color);
+                remote.Color = ColorOf(pair.Key);
+                if (visible) remote.Avatar.Set(remote.Position + Vector3.down * groundOffset, remote.Yaw, remote.Color, remote.Flying);
                 remote.Avatar.Tick(visible, player != null ? player.cam : null);
             }
         }
@@ -307,16 +321,6 @@ namespace BetonAmis
                         lobby.Value.SetData(ColorKey(id), color.ToString());
                         break;
                     }
-        }
-
-        private int FreeColor()
-        {
-            var used = new HashSet<int> { ColorOf(SteamClient.SteamId.Value) };
-            foreach (var pair in remotes)
-                if (pair.Key != FakeId) used.Add(ColorOf(pair.Key));
-            for (int color = 0; color < Avatar.Palette.Length; color++)
-                if (!used.Contains(color)) return color;
-            return 0;
         }
 
         // ---------------------------------------------------------------- Réseau
@@ -378,69 +382,6 @@ namespace BetonAmis
             return remote;
         }
 
-        // ---------------------------------------------------------------- Ami fictif (essai en solo)
-
-        private void ToggleFake()
-        {
-            if (remotes.ContainsKey(FakeId))
-            {
-                Remove(FakeId);
-                return;
-            }
-            var player = Player;
-            if (player == null || CurrentMap() == "")
-            {
-                status = "Lance d'abord une partie.";
-                return;
-            }
-            // Dans la direction horizontale la plus dégagée, et on tourne la caméra vers lui.
-            var eye = player.cam.transform.position;
-            float start = player.cam.transform.eulerAngles.y, bestYaw = start, best = 0f;
-            for (int i = 0; i < 8; i++)
-            {
-                float yaw = start + i * 45f;
-                var direction = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
-                float free = Physics.Raycast(eye, direction, out var wall, 5f, player.groundMask, QueryTriggerInteraction.Ignore) ? wall.distance : 5f;
-                if (free > best + 0.5f) { best = free; bestYaw = yaw; }
-            }
-            fakeAnchor = player.ct.position + Quaternion.Euler(0f, bestYaw, 0f) * Vector3.forward * Mathf.Max(best - 0.8f, 1.2f);
-            player.SetCamRotation(15f, bestYaw);
-            var fake = Get(FakeId, "Ami fictif");
-            fake.Color = FreeColor();
-        }
-
-        private void UpdateFake(PlayerController player)
-        {
-            if (player == null || !remotes.TryGetValue(FakeId, out var fake)) return;
-            fake.Map = CurrentMap();
-            fake.Position = fakeAnchor;
-            var toMe = player.ct.position - fakeAnchor;
-            fake.Yaw = Mathf.Atan2(toMe.x, toMe.z) * Mathf.Rad2Deg;
-            fake.Height = Mathf.FloorToInt(fakeAnchor.y - 0.5f);
-            fake.LastSeen = Time.unscaledTime;
-        }
-
-        // ---------------------------------------------------------------- Téléportation
-
-        private static bool CanTeleport =>
-            GameModeManager.Instance != null && GameModeManager.Instance.ActiveGameMode is PracticeGameMode &&
-            GameModeManager.Instance.stats.IsPracticing;
-
-        private void Teleport(Remote remote)
-        {
-            var player = Player;
-            if (player == null || !CanTeleport || remote.Map != CurrentMap()) return;
-            // Au-dessus de la limite d'entraînement du jeu, on la lève jusqu'à la sortie de ce mode.
-            Plugin.HeightLimitLifted = true;
-            if (player.practiceModeBarrier != null) player.practiceModeBarrier.SetActive(false);
-            var destination = remote.Position + Vector3.up * 0.1f;
-            player.ct.position = destination;
-            player.ct.transform.position = destination;
-            player.ct.velocity = Vector3.zero;
-            player.ClearFrozenVelocity();
-            ClosePanel();
-        }
-
         // ---------------------------------------------------------------- Clavier et fenêtres
 
         private void Keys()
@@ -474,6 +415,7 @@ namespace BetonAmis
         /// <summary>Fige le joueur et coupe les touches du jeu pendant qu'on clique ou qu'on écrit.</summary>
         private void BlockGame()
         {
+            if (updatePrompt && disabledMaps.Count > 0) return;
             var player = Player;
             froze = player != null && CurrentMap() != "" && !player.IsFrozen;
             if (froze) player.Freeze(true);
@@ -502,8 +444,6 @@ namespace BetonAmis
             panelOpen = true;
             panelOpenedAt = Time.unscaledTime;
             PauseTimer(true);
-            panelOpenedAt = Time.unscaledTime;
-            PauseTimer(true);
             BlockGame();
         }
 
@@ -522,6 +462,7 @@ namespace BetonAmis
             if (!panelOpen) return;
             panelOpen = false;
             rebinding = false;
+            teleportTarget = null;
             PauseTimer(false);
             UnblockGame();
         }

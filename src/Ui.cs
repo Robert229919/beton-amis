@@ -18,7 +18,7 @@ namespace BetonAmis
         private Font font;
         private Texture2D stripes, dot;
         private GUIStyle title, text, textRight, small, primary, outline, field, gaugeText;
-        private float panelOpenedAt;
+        private float panelOpenedAt, panelHeight = 300f;
 
         private struct Entry
         {
@@ -153,9 +153,12 @@ namespace BetonAmis
             if (map != "" && (lobby.HasValue || remotes.Count > 0)) DrawGauge(width, height, map);
 
             // Dans les menus, un bouton ouvre le panneau : utile si la touche manque sur le clavier.
-            if (!panelOpen && !chatOpen && map == "" &&
+            if (!panelOpen && !chatOpen && !updatePrompt && map == "" &&
                 GUI.Button(new Rect(20f, height - 44f, 250f, 32f), "BETON AMIS  (" + ShortcutName() + ")", outline))
                 OpenPanel();
+
+            UpdateDialog(width, height, map);
+            if (map != "") DrawStart(width, height);
 
             if (panelOpen)
             {
@@ -191,10 +194,7 @@ namespace BetonAmis
         private void DrawPanel(string map)
         {
             var entries = Entries(map);
-            bool others = remotes.Count > 0;
-            bool hint = others && !CanTeleport;
-
-            float h = 10f + 12f + 40f + 24f + 8f + 40f + 8f + 34f + 14f + entries.Count * 35f + (hint ? 46f : 0f) + 10f + 32f + 8f + 32f + 14f;
+            float h = panelHeight; // hauteur mesurée à l'image précédente
             // Petite glissade à l'ouverture.
             float t = Mathf.Clamp01((Time.unscaledTime - panelOpenedAt) / 0.16f);
             float x = Mathf.Lerp(-PanelWidth, 20f, 1f - (1f - t) * (1f - t));
@@ -236,7 +236,7 @@ namespace BetonAmis
                 var row = new Rect(left, cy, inner, 32f);
                 Fill(row, Row);
                 Fill(new Rect(left, cy, 5f, 32f), Avatar.Palette[entry.Color]);
-                bool canGo = entry.Remote != null && here && CanTeleport;
+                bool canGo = entry.Remote != null && here;
                 GUI.Label(new Rect(left + 14f, cy, canGo ? 150f : 200f, 32f), entry.Name, text);
                 if (canGo && GUI.Button(new Rect(left + inner - 156f, cy + 4f, 86f, 24f), "ALLER VERS", outline)) target = entry.Remote;
                 string where = here ? entry.Height + " M" : MapLabel(entry.Map);
@@ -244,20 +244,68 @@ namespace BetonAmis
                 cy += 35f;
             }
 
-            if (hint)
+            // Hors entraînement, on prévient avant : la partie en cours ne comptera plus.
+            if (target != null)
             {
-                GUI.Label(new Rect(left, cy + 4f, inner, 40f), "Pour te téléporter, passe en mode entraînement (Practice) : aucun temps n'est alors envoyé au classement.", small);
-                cy += 46f;
+                if (CanTeleport) { Teleport(target); ClosePanel(); }
+                else teleportTarget = target;
+            }
+            if (teleportTarget != null)
+            {
+                GUI.Label(new Rect(left, cy + 4f, inner, 62f), "Ta partie en cours passera en entraînement : son temps ne sera jamais enregistré. Continuer ?", small);
+                cy += 70f;
+                if (GUI.Button(new Rect(left, cy, half, 34f), "Y ALLER", primary))
+                {
+                    var destination = teleportTarget;
+                    StartPractice();
+                    Teleport(destination);
+                    ClosePanel();
+                }
+                if (GUI.Button(new Rect(left + half + 8f, cy, half, 34f), "ANNULER", outline)) teleportTarget = null;
+                cy += 42f;
+            }
+
+            if (sync != null && sync.Waiting == null && !sync.Accepted)
+            {
+                GUI.Label(new Rect(left, cy + 4f, inner, 44f), sync.Name + " propose de repartir de zéro. Ta partie en cours sera effacée.", small);
+                cy += 52f;
+                if (GUI.Button(new Rect(left, cy, half, 34f), "ACCEPTER", primary)) AnswerReset(true);
+                if (GUI.Button(new Rect(left + half + 8f, cy, half, 34f), "REFUSER", outline)) AnswerReset(false);
+                cy += 42f;
+            }
+            else if (sync != null)
+            {
+                GUI.Label(new Rect(left, cy + 4f, inner, 26f), "En attente des autres joueurs...", small);
+                cy += 34f;
+            }
+            else if (lobby.HasValue && map != "" && FriendsHere(map))
+            {
+                cy += 6f;
+                if (GUI.Button(new Rect(left, cy, inner, 34f), "REPARTIR DE ZÉRO ENSEMBLE", outline)) ProposeReset();
+                cy += 42f;
             }
             cy += 10f;
 
-            if (GUI.Button(new Rect(left, cy, half, 32f), remotes.ContainsKey(FakeId) ? "RETIRER L'AMI FICTIF" : "AMI FICTIF (ESSAI)", outline)) ToggleFake();
-            if (GUI.Button(new Rect(left + half + 8f, cy, half, 32f), "FERMER", outline)) ClosePanel();
+            if (GUI.Button(new Rect(left, cy, inner, 32f), "FERMER", outline)) ClosePanel();
             cy += 40f;
             var binding = rebinding ? "APPUIE SUR UNE TOUCHE... (ÉCHAP : ANNULER)" : "OUVRIR AVEC : " + ShortcutName() + "  -  CHANGER";
             if (GUI.Button(new Rect(left, cy, inner, 32f), binding, outline)) rebinding = !rebinding;
+            panelHeight = cy + 46f - y;
+        }
 
-            if (target != null) Teleport(target);
+        /// <summary>Compte à rebours, ou rappel qu'une proposition attend une réponse.</summary>
+        private void DrawStart(float width, float height)
+        {
+            string line = null;
+            if (startAt > 0f) line = "DÉPART DANS " + Mathf.CeilToInt(startAt - Time.unscaledTime);
+            else if (!panelOpen && sync != null && !sync.Accepted)
+                line = sync.Name + " PROPOSE DE REPARTIR DE ZÉRO  -  " + ShortcutName() + " POUR RÉPONDRE";
+            if (line == null) return;
+            var size = title.CalcSize(new GUIContent(line));
+            var box = new Rect((width - size.x) / 2f - 20f, height * 0.18f, size.x + 40f, 52f);
+            Fill(box, Black);
+            Fill(new Rect(box.x, box.yMax - 4f, box.width, 4f), Yellow);
+            GUI.Label(new Rect(box.x + 20f, box.y, size.x + 4f, 48f), line, title);
         }
 
         /// <summary>La tour vue de côté, avec une pastille par joueur présent sur la même carte.</summary>
@@ -289,7 +337,7 @@ namespace BetonAmis
                 float labelY = Mathf.Max(y - 11f, lastLabel + 20f);
                 lastLabel = labelY;
                 string who = e.Remote == null ? "TOI" : e.Name;
-                string line = who + "  " + e.Height + (e.Flying ? " (vol)" : "");
+                string line = who + "  " + e.Height + (e.Flying ? " (scout)" : "");
                 var size = gaugeText.CalcSize(new GUIContent(line));
                 Fill(new Rect(x - 22f - size.x - 6f, labelY, size.x + 12f, 20f), Black);
                 Fill(new Rect(x - 16f, labelY, 3f, 20f), Avatar.Palette[e.Color]);
