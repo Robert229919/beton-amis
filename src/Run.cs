@@ -4,6 +4,8 @@ using UnityEngine;
 
 namespace BetonAmis
 {
+    using static Lang;
+
     /// <summary>Téléportation vers un ami et départ synchronisé.</summary>
     internal partial class Coop
     {
@@ -104,7 +106,7 @@ namespace BetonAmis
             {
                 if (from == Me || parts[1] != CurrentMap()) return;
                 sync = new Sync { From = from, Name = name, Map = parts[1], Expires = Time.unscaledTime + 60f };
-                AddChat("* " + name + " propose de repartir de zéro");
+                AddChat("* " + name + L(" propose de repartir de zéro", " wants to restart from zero"));
                 return;
             }
             if (sync == null || !ulong.TryParse(parts[1], out var proposer) || proposer != sync.From) return;
@@ -116,7 +118,7 @@ namespace BetonAmis
             }
             else if (parts[0] == "non")
             {
-                AddChat("* " + name + " a refusé de repartir de zéro");
+                AddChat("* " + name + L(" a refusé de repartir de zéro", " declined the restart"));
                 sync = null;
             }
             else if (parts[0] == "go" && from == sync.From && sync.Accepted)
@@ -134,7 +136,7 @@ namespace BetonAmis
             if (startAt <= 0f || Time.unscaledTime < startAt) return;
             startAt = 0f;
             if (CurrentMap() == startMap) ResetRun();
-            else AddChat("* Départ annulé pour toi : tu n'étais plus en jeu sur cette carte");
+            else AddChat(L("* Départ annulé pour toi : tu n'étais plus en jeu sur cette carte", "* Restart cancelled for you: you were no longer playing on this map"));
         }
 
         /// <summary>Même enchaînement que le « Start new Run » du jeu.</summary>

@@ -4,6 +4,8 @@ using UnityEngine;
 
 namespace BetonAmis
 {
+    using static Lang;
+
     /// <summary>Interface « Chantier » : panneau jaune et noir, jauge de la tour et chat.</summary>
     internal partial class Coop
     {
@@ -178,7 +180,7 @@ namespace BetonAmis
             if (player != null)
                 list.Add(new Entry
                 {
-                    Name = SteamManager.Instance.PlayerName + " (toi)", Map = map, Height = HeightOf(player),
+                    Name = SteamManager.Instance.PlayerName + L(" (toi)", " (you)"), Map = map, Height = HeightOf(player),
                     Color = ColorOf(SteamClient.SteamId.Value), Flying = player.IsFlying,
                 });
             foreach (var r in remotes.Values)
@@ -207,25 +209,25 @@ namespace BetonAmis
             float left = x + 16f, inner = PanelWidth - 32f, half = (inner - 8f) / 2f;
             float cy = y + 22f;
             GUI.Label(new Rect(left, cy, inner, 40f), "BETON AMIS", title);
-            if (map != "") GUI.Label(new Rect(left, cy, inner, 40f), "CHRONO EN PAUSE", textRight);
+            if (map != "") GUI.Label(new Rect(left, cy, inner, 40f), L("CHRONO EN PAUSE", "TIMER PAUSED"), textRight);
             cy += 40f;
             GUI.Label(new Rect(left, cy, inner, 24f), status, small);
             cy += 32f;
 
             if (!lobby.HasValue)
             {
-                if (GUI.Button(new Rect(left, cy, inner, 40f), "CRÉER UN SALON", primary)) Create();
+                if (GUI.Button(new Rect(left, cy, inner, 40f), L("CRÉER UN SALON", "CREATE A LOBBY"), primary)) Create();
                 cy += 48f;
                 codeInput = GUI.TextField(new Rect(left, cy, half + 30f, 34f), codeInput, 20, field);
-                if (codeInput.Length == 0) GUI.Label(new Rect(left + 9f, cy, half, 34f), "Code du salon", small);
-                if (GUI.Button(new Rect(left + half + 38f, cy, half - 30f, 34f), "REJOINDRE", outline) && ulong.TryParse(codeInput.Trim(), out var code)) Join(code);
+                if (codeInput.Length == 0) GUI.Label(new Rect(left + 9f, cy, half, 34f), L("Code du salon", "Lobby code"), small);
+                if (GUI.Button(new Rect(left + half + 38f, cy, half - 30f, 34f), L("REJOINDRE", "JOIN"), outline) && ulong.TryParse(codeInput.Trim(), out var code)) Join(code);
             }
             else
             {
-                if (GUI.Button(new Rect(left, cy, inner, 40f), "INVITER DES AMIS", primary)) SteamFriends.OpenGameInviteOverlay(lobby.Value.Id);
+                if (GUI.Button(new Rect(left, cy, inner, 40f), L("INVITER DES AMIS", "INVITE FRIENDS"), primary)) SteamFriends.OpenGameInviteOverlay(lobby.Value.Id);
                 cy += 48f;
-                if (GUI.Button(new Rect(left, cy, half, 34f), "COPIER LE CODE", outline)) GUIUtility.systemCopyBuffer = lobby.Value.Id.Value.ToString();
-                if (GUI.Button(new Rect(left + half + 8f, cy, half, 34f), "QUITTER", outline)) Leave();
+                if (GUI.Button(new Rect(left, cy, half, 34f), L("COPIER LE CODE", "COPY CODE"), outline)) GUIUtility.systemCopyBuffer = lobby.Value.Id.Value.ToString();
+                if (GUI.Button(new Rect(left + half + 8f, cy, half, 34f), L("QUITTER", "LEAVE"), outline)) Leave();
             }
             cy += 48f;
 
@@ -238,7 +240,7 @@ namespace BetonAmis
                 Fill(new Rect(left, cy, 5f, 32f), Avatar.Palette[entry.Color]);
                 bool canGo = entry.Remote != null && here;
                 GUI.Label(new Rect(left + 14f, cy, canGo ? 150f : 200f, 32f), entry.Name, text);
-                if (canGo && GUI.Button(new Rect(left + inner - 156f, cy + 4f, 86f, 24f), "ALLER VERS", outline)) target = entry.Remote;
+                if (canGo && GUI.Button(new Rect(left + inner - 156f, cy + 4f, 86f, 24f), L("ALLER VERS", "GO TO"), outline)) target = entry.Remote;
                 string where = here ? entry.Height + " M" : MapLabel(entry.Map);
                 GUI.Label(new Rect(left + inner - 110f, cy, 102f, 32f), where, textRight);
                 cy += 35f;
@@ -252,44 +254,50 @@ namespace BetonAmis
             }
             if (teleportTarget != null)
             {
-                GUI.Label(new Rect(left, cy + 4f, inner, 62f), "Ta partie en cours passera en entraînement : son temps ne sera jamais enregistré. Continuer ?", small);
+                GUI.Label(new Rect(left, cy + 4f, inner, 62f), L("Ta partie en cours passera en entraînement : son temps ne sera jamais enregistré. Continuer ?", "Your current run will switch to practice mode: its time will never be saved. Continue?"), small);
                 cy += 70f;
-                if (GUI.Button(new Rect(left, cy, half, 34f), "Y ALLER", primary))
+                if (GUI.Button(new Rect(left, cy, half, 34f), L("Y ALLER", "GO"), primary))
                 {
                     var destination = teleportTarget;
                     StartPractice();
                     Teleport(destination);
                     ClosePanel();
                 }
-                if (GUI.Button(new Rect(left + half + 8f, cy, half, 34f), "ANNULER", outline)) teleportTarget = null;
+                if (GUI.Button(new Rect(left + half + 8f, cy, half, 34f), L("ANNULER", "CANCEL"), outline)) teleportTarget = null;
                 cy += 42f;
             }
 
             if (sync != null && sync.Waiting == null && !sync.Accepted)
             {
-                GUI.Label(new Rect(left, cy + 4f, inner, 44f), sync.Name + " propose de repartir de zéro. Ta partie en cours sera effacée.", small);
+                GUI.Label(new Rect(left, cy + 4f, inner, 44f), sync.Name + L(" propose de repartir de zéro. Ta partie en cours sera effacée.", " wants to restart from zero. Your current run will be erased."), small);
                 cy += 52f;
-                if (GUI.Button(new Rect(left, cy, half, 34f), "ACCEPTER", primary)) AnswerReset(true);
-                if (GUI.Button(new Rect(left + half + 8f, cy, half, 34f), "REFUSER", outline)) AnswerReset(false);
+                if (GUI.Button(new Rect(left, cy, half, 34f), L("ACCEPTER", "ACCEPT"), primary)) AnswerReset(true);
+                if (GUI.Button(new Rect(left + half + 8f, cy, half, 34f), L("REFUSER", "DECLINE"), outline)) AnswerReset(false);
                 cy += 42f;
             }
             else if (sync != null)
             {
-                GUI.Label(new Rect(left, cy + 4f, inner, 26f), "En attente des autres joueurs...", small);
+                GUI.Label(new Rect(left, cy + 4f, inner, 26f), L("En attente des autres joueurs...", "Waiting for the other players..."), small);
                 cy += 34f;
             }
             else if (lobby.HasValue && map != "" && FriendsHere(map))
             {
                 cy += 6f;
-                if (GUI.Button(new Rect(left, cy, inner, 34f), "REPARTIR DE ZÉRO ENSEMBLE", outline)) ProposeReset();
+                if (GUI.Button(new Rect(left, cy, inner, 34f), L("REPARTIR DE ZÉRO ENSEMBLE", "RESTART TOGETHER"), outline)) ProposeReset();
                 cy += 42f;
             }
             cy += 10f;
 
-            if (GUI.Button(new Rect(left, cy, inner, 32f), "FERMER", outline)) ClosePanel();
+            if (GUI.Button(new Rect(left, cy, inner, 32f), L("FERMER", "CLOSE"), outline)) ClosePanel();
             cy += 40f;
-            var binding = rebinding ? "APPUIE SUR UNE TOUCHE... (ÉCHAP : ANNULER)" : "OUVRIR AVEC : " + ShortcutName() + "  -  CHANGER";
+            var binding = rebinding ? L("APPUIE SUR UNE TOUCHE... (ÉCHAP : ANNULER)", "PRESS A KEY... (ESC: CANCEL)") : L("OUVRIR AVEC : ", "OPEN WITH: ") + ShortcutName() + L("  -  CHANGER", "  -  CHANGE");
             if (GUI.Button(new Rect(left, cy, inner, 32f), binding, outline)) rebinding = !rebinding;
+            cy += 40f;
+            if (GUI.Button(new Rect(left, cy, inner, 32f), L("LANGUE : FRANÇAIS  -  ENGLISH", "LANGUAGE: ENGLISH  -  FRANÇAIS"), outline))
+            {
+                Lang.Toggle();
+                status = lobby.HasValue ? L("Dans le salon.", "In the lobby.") : L("Aucun salon.", "No lobby.");
+            }
             panelHeight = cy + 46f - y;
         }
 
@@ -297,9 +305,9 @@ namespace BetonAmis
         private void DrawStart(float width, float height)
         {
             string line = null;
-            if (startAt > 0f) line = "DÉPART DANS " + Mathf.CeilToInt(startAt - Time.unscaledTime);
+            if (startAt > 0f) line = L("DÉPART DANS ", "START IN ") + Mathf.CeilToInt(startAt - Time.unscaledTime);
             else if (!panelOpen && sync != null && !sync.Accepted)
-                line = sync.Name + " PROPOSE DE REPARTIR DE ZÉRO  -  " + ShortcutName() + " POUR RÉPONDRE";
+                line = sync.Name + L(" PROPOSE DE REPARTIR DE ZÉRO  -  ", " WANTS TO RESTART  -  ") + ShortcutName() + L(" POUR RÉPONDRE", " TO ANSWER");
             if (line == null) return;
             var size = title.CalcSize(new GUIContent(line));
             var box = new Rect((width - size.x) / 2f - 20f, height * 0.18f, size.x + 40f, 52f);
@@ -336,7 +344,7 @@ namespace BetonAmis
 
                 float labelY = Mathf.Max(y - 11f, lastLabel + 20f);
                 lastLabel = labelY;
-                string who = e.Remote == null ? "TOI" : e.Name;
+                string who = e.Remote == null ? L("TOI", "YOU") : e.Name;
                 string line = who + "  " + e.Height + (e.Flying ? " (scout)" : "");
                 var size = gaugeText.CalcSize(new GUIContent(line));
                 Fill(new Rect(x - 22f - size.x - 6f, labelY, size.x + 12f, 20f), Black);

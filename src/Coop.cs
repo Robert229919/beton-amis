@@ -8,6 +8,8 @@ using UnityEngine.InputSystem;
 
 namespace BetonAmis
 {
+    using static Lang;
+
     /// <summary>Salon Steam, échange des positions, liste des joueurs, chat et téléportation.</summary>
     internal partial class Coop : MonoBehaviour
     {
@@ -37,7 +39,7 @@ namespace BetonAmis
         private bool busy;
         private float nextSend;
         private float chatVisibleUntil;
-        private string status = "Aucun salon.";
+        private string status = L("Aucun salon.", "No lobby.");
         private string codeInput = "";
         private string chatInput = "";
 
@@ -67,7 +69,7 @@ namespace BetonAmis
             SteamMatchmaking.OnLobbyEntered += OnEntered;
             SteamMatchmaking.OnLobbyMemberJoined += (l, f) =>
             {
-                if (IsCurrent(l)) AddChat("* " + f.Name + " a rejoint la partie");
+                if (IsCurrent(l)) AddChat("* " + f.Name + L(" a rejoint la partie", " joined the game"));
             };
             SteamMatchmaking.OnLobbyMemberLeave += OnLeft;
             SteamMatchmaking.OnLobbyMemberDisconnected += OnLeft;
@@ -99,14 +101,14 @@ namespace BetonAmis
         {
             if (busy) return;
             busy = true;
-            status = "Création du salon...";
+            status = L("Création du salon...", "Creating lobby...");
             try
             {
                 Leave();
                 var created = await SteamMatchmaking.CreateLobbyAsync(8);
                 if (!created.HasValue)
                 {
-                    status = "Steam a refusé la création du salon.";
+                    status = L("Steam a refusé la création du salon.", "Steam refused to create the lobby.");
                     return;
                 }
                 var l = created.Value;
@@ -117,7 +119,7 @@ namespace BetonAmis
             }
             catch (Exception e)
             {
-                status = "Erreur : " + e.Message;
+                status = L("Erreur : ", "Error: ") + e.Message;
                 Plugin.Log.LogError(e);
             }
             finally { busy = false; }
@@ -127,27 +129,27 @@ namespace BetonAmis
         {
             if (busy) return;
             busy = true;
-            status = "Connexion au salon...";
+            status = L("Connexion au salon...", "Joining lobby...");
             try
             {
                 Leave();
                 var joined = await SteamMatchmaking.JoinLobbyAsync(id);
                 if (!joined.HasValue)
                 {
-                    status = "Impossible de rejoindre ce salon.";
+                    status = L("Impossible de rejoindre ce salon.", "Could not join this lobby.");
                     return;
                 }
                 if (joined.Value.GetData("betonamis") != Protocol.ToString())
                 {
                     joined.Value.Leave();
-                    status = "Version du mod différente chez l'hôte.";
+                    status = L("Version du mod différente chez l'hôte.", "The host has a different mod version.");
                     return;
                 }
                 Entered(joined.Value);
             }
             catch (Exception e)
             {
-                status = "Erreur : " + e.Message;
+                status = L("Erreur : ", "Error: ") + e.Message;
                 Plugin.Log.LogError(e);
             }
             finally { busy = false; }
@@ -155,14 +157,14 @@ namespace BetonAmis
 
         private void OnEntered(Lobby l)
         {
-            if (IsCurrent(l)) status = "Dans le salon.";
+            if (IsCurrent(l)) status = L("Dans le salon.", "In the lobby.");
         }
 
         private void Entered(Lobby l)
         {
             lobby = l;
-            status = "Dans le salon.";
-            AddChat("* Salon prêt. " + Plugin.ChatKey.Value + " pour écrire, " + ShortcutName() + " pour le panneau.");
+            status = L("Dans le salon.", "In the lobby.");
+            AddChat(L("* Salon prêt. ", "* Lobby ready. ") + Plugin.ChatKey.Value + L(" pour écrire, ", " to chat, ") + ShortcutName() + L(" pour le panneau.", " for the panel."));
         }
 
         private void Leave()
@@ -172,7 +174,7 @@ namespace BetonAmis
                 foreach (var id in remotes.Keys) SteamNetworking.CloseP2PSessionWithUser(id);
                 lobby.Value.Leave();
                 lobby = null;
-                status = "Aucun salon.";
+                status = L("Aucun salon.", "No lobby.");
             }
             sync = null;
             startAt = 0f;
@@ -184,7 +186,7 @@ namespace BetonAmis
         private void OnLeft(Lobby l, Friend friend)
         {
             if (!IsCurrent(l)) return;
-            AddChat("* " + friend.Name + " est parti");
+            AddChat("* " + friend.Name + L(" est parti", " left"));
             Remove(friend.Id.Value);
             sync = null;
             if (IsOwner) lobby.Value.SetData(ColorKey(friend.Id.Value), "");
@@ -221,11 +223,11 @@ namespace BetonAmis
 
         private static string MapLabel(string map)
         {
-            if (map == "") return "au menu";
+            if (map == "") return L("au menu", "in menus");
             if (map == "officielle:Main") return "BETON BRUTAL";
             if (map == "officielle:DLC1") return "BETON BATH";
             if (map == "officielle:Birthday") return "BETON BIRTHDAY";
-            return "carte perso";
+            return L("carte perso", "custom map");
         }
 
         private static int HeightOf(PlayerController player) => Mathf.FloorToInt(player.ct.position.y - 0.5f);

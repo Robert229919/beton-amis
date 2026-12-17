@@ -4,7 +4,7 @@ using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
 
-[assembly: System.Reflection.AssemblyVersion("1.4.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.5.0.0")]
 
 namespace BetonAmis
 {
@@ -12,7 +12,7 @@ namespace BetonAmis
     public class Plugin : BaseUnityPlugin
     {
         public const string Id = "fr.betonamis.coop";
-        public const string Version = "1.4.0";
+        public const string Version = "1.5.0";
 
         internal static ManualLogSource Log;
         internal static string Location;
@@ -30,6 +30,7 @@ namespace BetonAmis
         {
             Log = Logger;
             Location = Info.Location;
+            Lang.Load();
             PanelKey = Config.Bind("Touches", "Panneau", UnityEngine.InputSystem.Key.F1, "Ouvre le panneau multijoueur.");
             PanelModifiers = Config.Bind("Touches", "PanneauModificateurs", Modifiers.Aucun, "Ctrl, Maj ou Alt à tenir avec la touche du panneau.");
             ChatKey = Config.Bind("Touches", "Chat", UnityEngine.InputSystem.Key.T, "Ouvre le chat.");

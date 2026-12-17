@@ -4,6 +4,8 @@ using UnityEngine.InputSystem.Controls;
 
 namespace BetonAmis
 {
+    using static Lang;
+
     [Flags]
     internal enum Modifiers { Aucun = 0, Ctrl = 1, Maj = 2, Alt = 4 }
 
@@ -32,7 +34,7 @@ namespace BetonAmis
             var name = "";
             var mods = Plugin.PanelModifiers.Value;
             if ((mods & Modifiers.Ctrl) != 0) name += "CTRL + ";
-            if ((mods & Modifiers.Maj) != 0) name += "MAJ + ";
+            if ((mods & Modifiers.Maj) != 0) name += L("MAJ + ", "SHIFT + ");
             if ((mods & Modifiers.Alt) != 0) name += "ALT + ";
             var keyboard = Keyboard.current;
             var key = keyboard != null ? keyboard[Plugin.PanelKey.Value].displayName : Plugin.PanelKey.Value.ToString();
@@ -57,12 +59,12 @@ namespace BetonAmis
                 // La touche du chat seule est déjà prise.
                 if (control.keyCode == Plugin.ChatKey.Value && mods == Modifiers.Aucun)
                 {
-                    status = "Cette touche sert déjà au chat.";
+                    status = L("Cette touche sert déjà au chat.", "This key is already used by the chat.");
                     return;
                 }
                 Plugin.PanelKey.Value = control.keyCode;
                 Plugin.PanelModifiers.Value = mods;
-                status = "Nouveau raccourci : " + ShortcutName();
+                status = L("Nouveau raccourci : ", "New shortcut: ") + ShortcutName();
                 rebinding = false;
                 return;
             }

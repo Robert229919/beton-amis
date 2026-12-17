@@ -8,6 +8,8 @@ using UnityEngine.Networking;
 
 namespace BetonAmis
 {
+    using static Lang;
+
     /// <summary>
     /// Au lancement, compare la version avec la dernière publiée sur GitHub. Rien n'est installé sans un clic,
     /// et le fichier téléchargé doit correspondre à l'empreinte annoncée par GitHub.
@@ -68,7 +70,7 @@ namespace BetonAmis
                 yield return request.SendWebRequest();
                 if (request.result != UnityWebRequest.Result.Success)
                 {
-                    updateStatus = "Téléchargement impossible : " + request.error;
+                    updateStatus = L("Téléchargement impossible : ", "Download failed: ") + request.error;
                     yield break;
                 }
                 try
@@ -79,7 +81,7 @@ namespace BetonAmis
                         actual = "sha256:" + BitConverter.ToString(sha.ComputeHash(data)).Replace("-", "").ToLowerInvariant();
                     if (actual != digest)
                     {
-                        updateStatus = "Fichier reçu incorrect : rien n'a été changé.";
+                        updateStatus = L("Fichier reçu incorrect : rien n'a été changé.", "The downloaded file is wrong: nothing was changed.");
                         yield break;
                     }
                     // Windows interdit d'écraser un mod chargé, mais permet de le renommer.
@@ -88,11 +90,11 @@ namespace BetonAmis
                     if (File.Exists(target)) File.Move(target, target + ".old");
                     File.Move(target + ".new", target);
                     updated = true;
-                    updateStatus = "Mise à jour installée. Ferme puis relance le jeu.";
+                    updateStatus = L("Mise à jour installée. Ferme puis relance le jeu.", "Update installed. Close and restart the game.");
                 }
                 catch (Exception e)
                 {
-                    updateStatus = "Erreur : " + e.Message;
+                    updateStatus = L("Erreur : ", "Error: ") + e.Message;
                     Plugin.Log.LogError(e);
                 }
             }
@@ -101,7 +103,7 @@ namespace BetonAmis
         private IEnumerator Apply()
         {
             updating = true;
-            updateStatus = "Téléchargement...";
+            updateStatus = L("Téléchargement...", "Downloading...");
             yield return Download(update.browser_download_url, update.digest, Plugin.Location);
             updating = false;
         }
@@ -125,11 +127,11 @@ namespace BetonAmis
             Fill(box, Black);
             GUI.DrawTextureWithTexCoords(new Rect(box.x, box.y, box.width, 10f), stripes, new Rect(0f, 0f, box.width / 20f, 0.5f));
             float left = box.x + 20f, inner = box.width - 40f;
-            GUI.Label(new Rect(left, box.y + 22f, inner, 40f), "MISE À JOUR " + updateVersion, title);
+            GUI.Label(new Rect(left, box.y + 22f, inner, 40f), L("MISE À JOUR ", "UPDATE ") + updateVersion, title);
             GUI.Label(new Rect(left, box.y + 70f, inner, 48f),
-                updateStatus ?? "Tu as la version " + Plugin.Version + ". Tes amis doivent avoir la même que toi.", small);
-            if (!updated && !updating && GUI.Button(new Rect(left, box.y + 126f, inner, 36f), "METTRE À JOUR", primary)) StartCoroutine(Apply());
-            if (!updating && GUI.Button(new Rect(left, box.y + 170f, inner, 28f), updated ? "OK" : "PLUS TARD", outline)) updateDismissed = true;
+                updateStatus ?? L("Tu as la version ", "You have version ") + Plugin.Version + L(". Tes amis doivent avoir la même que toi.", ". Your friends need the same one."), small);
+            if (!updated && !updating && GUI.Button(new Rect(left, box.y + 126f, inner, 36f), L("METTRE À JOUR", "UPDATE NOW"), primary)) StartCoroutine(Apply());
+            if (!updating && GUI.Button(new Rect(left, box.y + 170f, inner, 28f), updated ? "OK" : L("PLUS TARD", "LATER"), outline)) updateDismissed = true;
         }
     }
 }

@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Reflection;
@@ -13,7 +14,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Beton Amis")]
 [assembly: AssemblyProduct("Beton Amis")]
-[assembly: AssemblyVersion("1.4.0.0")]
+[assembly: AssemblyVersion("1.5.0.0")]
 
 static class Programme
 {
@@ -21,6 +22,24 @@ static class Programme
     const string Executable = "BetonBrutal.exe";
     const string Plugin = @"BepInEx\plugins\BetonAmis.dll";
     const string NomCopie = "BetonAmis.exe";
+    const string FichierLangue = @"BepInEx\plugins\BetonAmis.lang"; // lu par le mod
+
+    static bool anglais;
+
+    static string L(string fr, string en) { return anglais ? en : fr; }
+
+    /// <summary>La langue déjà choisie pour ce jeu, sinon celle de Windows.</summary>
+    static bool LangueAnglaise(string dossier)
+    {
+        if (!string.IsNullOrEmpty(dossier) && File.Exists(Path.Combine(dossier, FichierLangue)))
+            return File.ReadAllText(Path.Combine(dossier, FichierLangue)).Trim() == "en";
+        return CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "fr";
+    }
+
+    static void EcrireLangue(string dossier)
+    {
+        File.WriteAllText(Path.Combine(dossier, FichierLangue), anglais ? "en" : "fr");
+    }
 
     static readonly Color Jaune = Color.FromArgb(245, 197, 24);
     static readonly Color Noir = Color.FromArgb(21, 21, 21);
@@ -30,13 +49,14 @@ static class Programme
     static int Main(string[] args)
     {
         // Options pour les essais : /dossier <chemin> /silencieux [/installer|/desinstaller] /journal <fichier> /capture <image>
-        string dossier = null, journal = null, capture = null, voulu = null;
+        string dossier = null, journal = null, capture = null, voulu = null, langue = null;
         bool silencieux = false;
         for (int i = 0; i < args.Length; i++)
         {
             if (args[i] == "/dossier" && i + 1 < args.Length) dossier = args[++i];
             else if (args[i] == "/journal" && i + 1 < args.Length) journal = args[++i];
             else if (args[i] == "/capture" && i + 1 < args.Length) capture = args[++i];
+            else if (args[i] == "/langue" && i + 1 < args.Length) langue = args[++i];
             else if (args[i] == "/silencieux") silencieux = true;
             else if (args[i] == "/installer" || args[i] == "/desinstaller") voulu = args[i];
         }
@@ -46,6 +66,8 @@ static class Programme
             string ici = AppDomain.CurrentDomain.BaseDirectory;
             dossier = File.Exists(Path.Combine(ici, Executable)) ? ici : TrouverJeu();
         }
+
+        anglais = langue != null ? langue == "en" : LangueAnglaise(dossier);
 
         if (silencieux)
         {
@@ -85,12 +107,11 @@ static class Programme
         var bande = new Panel { Bounds = new Rectangle(0, 0, 560, 10), BackColor = Jaune };
         var titre = new Label
         {
-            Text = "BETON AMIS", Bounds = new Rectangle(20, 22, 520, 44), ForeColor = Jaune,
+            Text = "BETON AMIS", Bounds = new Rectangle(20, 22, 320, 44), ForeColor = Jaune,
             Font = new Font("Bahnschrift Condensed", 24f, FontStyle.Bold),
         };
         var explication = new Label
         {
-            Text = "Mod multijoueur entre amis pour BETON BRUTAL (projet amateur, non officiel).",
             Bounds = new Rectangle(20, 70, 520, 24),
         };
         var chemin = new TextBox
@@ -98,10 +119,12 @@ static class Programme
             Text = dossier ?? "", ReadOnly = true, TabStop = false, Bounds = new Rectangle(20, 100, 410, 26),
             BackColor = Color.FromArgb(36, 36, 36), ForeColor = Creme, BorderStyle = BorderStyle.FixedSingle,
         };
-        var parcourir = Bouton("Parcourir...", new Rectangle(440, 98, 100, 30), false);
+        var parcourir = Bouton("", new Rectangle(440, 98, 100, 30), false);
+        var francais = Bouton("Français", new Rectangle(352, 30, 92, 30), false);
+        var english = Bouton("English", new Rectangle(448, 30, 92, 30), false);
         var etat = new Label { Bounds = new Rectangle(20, 134, 520, 54) };
         var principal = Bouton("", new Rectangle(20, 194, 520, 40), true);
-        var miseAJour = Bouton("Mettre à jour", new Rectangle(370, 194, 170, 40), false);
+        var miseAJour = Bouton("", new Rectangle(370, 194, 170, 40), false);
 
         // Après une action réussie, le bouton principal ne fait plus que fermer le programme.
         bool termine = false;
@@ -114,14 +137,22 @@ static class Programme
             bool trouve = jeu.Length > 0 && File.Exists(Path.Combine(jeu, Executable));
             bool installe = trouve && EstInstalle(jeu);
             bool ancien = installe && !AJour(jeu);
-            principal.Text = installe ? "Désinstaller" : "Installer";
+            explication.Text = L("Mod multijoueur entre amis pour BETON BRUTAL (projet amateur, non officiel).",
+                "Multiplayer mod to play BETON BRUTAL with friends (unofficial fan project).");
+            parcourir.Text = L("Parcourir...", "Browse...");
+            miseAJour.Text = L("Mettre à jour", "Update");
+            francais.ForeColor = anglais ? Creme : Jaune;
+            english.ForeColor = anglais ? Jaune : Creme;
+            francais.FlatAppearance.BorderColor = anglais ? Color.Gray : Jaune;
+            english.FlatAppearance.BorderColor = anglais ? Jaune : Color.Gray;
+            principal.Text = installe ? L("Désinstaller", "Uninstall") : L("Installer", "Install");
             principal.Width = ancien ? 340 : 520;
             principal.Enabled = trouve;
             miseAJour.Visible = ancien;
             etat.ForeColor = Creme;
-            etat.Text = !trouve ? "Jeu introuvable : clique sur Parcourir et choisis le dossier de BETON BRUTAL."
-                : ancien ? "Une autre version du mod est installée."
-                : installe ? "Le mod est installé." : "Jeu trouvé, le mod n'est pas installé.";
+            etat.Text = !trouve ? L("Jeu introuvable : clique sur Parcourir et choisis le dossier de BETON BRUTAL.", "Game not found: click Browse and pick the BETON BRUTAL folder.")
+                : ancien ? L("Une autre version du mod est installée.", "Another version of the mod is installed.")
+                : installe ? L("Le mod est installé.", "The mod is installed.") : L("Jeu trouvé, le mod n'est pas installé.", "Game found, the mod is not installed.");
         };
         Action<bool> lancer = delegate(bool retirer)
         {
@@ -132,14 +163,37 @@ static class Programme
             etat.Text = resultat;
             if (!ok) return;
             termine = true;
-            principal.Text = "Terminer";
+            principal.Text = L("Terminer", "Finish");
             principal.Width = 520;
             miseAJour.Visible = false;
         };
 
+        // Le choix vaut pour ce programme et pour le mod.
+        Action<bool> choisirLangue = delegate(bool en)
+        {
+            anglais = en;
+            bool fini = termine;
+            string jeu = chemin.Text;
+            bool installe = EstInstalle(jeu);
+            if (installe)
+            {
+                try { EcrireLangue(jeu); }
+                catch (Exception) { /* dossier protégé : la langue sera écrite à la prochaine installation */ }
+            }
+            actualiser();
+            if (!fini) return;
+            termine = true;
+            principal.Text = L("Terminer", "Finish");
+            principal.Width = 520;
+            miseAJour.Visible = false;
+            etat.Text = installe ? L("Le mod est installé.", "The mod is installed.") : L("Mod retiré.", "Mod removed.");
+        };
+        francais.Click += delegate { choisirLangue(false); };
+        english.Click += delegate { choisirLangue(true); };
+
         parcourir.Click += delegate
         {
-            using (var choix = new FolderBrowserDialog { Description = "Choisis le dossier BETON BRUTAL (celui qui contient BetonBrutal.exe)." })
+            using (var choix = new FolderBrowserDialog { Description = L("Choisis le dossier BETON BRUTAL (celui qui contient BetonBrutal.exe).", "Pick the BETON BRUTAL folder (the one containing BetonBrutal.exe).") })
             {
                 if (choix.ShowDialog(f) == DialogResult.OK)
                 {
@@ -151,7 +205,9 @@ static class Programme
         principal.Click += delegate { if (termine) f.Close(); else lancer(EstInstalle(chemin.Text)); };
         miseAJour.Click += delegate { lancer(false); };
 
-        f.Controls.AddRange(new Control[] { bande, titre, explication, chemin, parcourir, etat, principal, miseAJour });
+        f.Controls.AddRange(new Control[] { bande, titre, explication, chemin, parcourir, etat, principal, miseAJour, francais, english });
+        francais.BringToFront();
+        english.BringToFront();
         actualiser();
         return f;
     }
@@ -215,12 +271,12 @@ static class Programme
         {
             if (string.IsNullOrEmpty(dossier) || !File.Exists(Path.Combine(dossier, Executable)))
             {
-                resultat = "Dossier du jeu introuvable.";
+                resultat = L("Dossier du jeu introuvable.", "Game folder not found.");
                 return false;
             }
             if (Process.GetProcessesByName("BetonBrutal").Length > 0)
             {
-                resultat = "Ferme BETON BRUTAL, puis réessaie.";
+                resultat = L("Ferme BETON BRUTAL, puis réessaie.", "Close BETON BRUTAL, then try again.");
                 return false;
             }
             resultat = retirer ? Retirer(dossier) : Installer(dossier);
@@ -228,11 +284,11 @@ static class Programme
         }
         catch (UnauthorizedAccessException)
         {
-            resultat = "Windows refuse l'accès : clic droit sur ce programme, puis « Exécuter en tant qu'administrateur ».";
+            resultat = L("Windows refuse l'accès : clic droit sur ce programme, puis « Exécuter en tant qu'administrateur ».", "Windows denied access: right-click this program, then \"Run as administrator\".");
         }
         catch (Exception e)
         {
-            resultat = "Erreur : " + e.Message;
+            resultat = L("Erreur : ", "Error: ") + e.Message;
         }
         return false;
     }
@@ -254,11 +310,12 @@ static class Programme
                 entree.ExtractToFile(cible, true);
             }
         }
+        EcrireLangue(dossier);
         // Copie de ce programme dans le jeu, pour pouvoir désinstaller plus tard.
         string copie = Path.GetFullPath(Path.Combine(dossier, NomCopie));
         if (!copie.Equals(Path.GetFullPath(Application.ExecutablePath), StringComparison.OrdinalIgnoreCase))
             File.Copy(Application.ExecutablePath, copie, true);
-        return "Mod installé. Lance le jeu : F1, ou le bouton « Beton Amis » en bas du menu.";
+        return L("Mod installé. Lance le jeu : F1, ou le bouton « Beton Amis » en bas du menu.", "Mod installed. Start the game: press F1, or the \"Beton Amis\" button at the bottom of the menu.");
     }
 
     static string Retirer(string dossier)
@@ -267,6 +324,8 @@ static class Programme
         bool present = File.Exists(plugin);
         if (present) File.Delete(plugin);
         File.Delete(plugin + ".old");
+        string langue = Path.Combine(dossier, FichierLangue);
+        if (File.Exists(langue)) File.Delete(langue);
 
         string bepinex = Path.Combine(dossier, "BepInEx");
         bool autresMods = false;
@@ -285,8 +344,8 @@ static class Programme
             }
         }
         SupprimerCopie(dossier);
-        if (!present) return "Le mod n'était pas installé dans ce dossier.";
-        return autresMods ? "Mod retiré. BepInEx est conservé car d'autres mods l'utilisent." : "Mod retiré : le jeu est revenu à son état d'origine.";
+        if (!present) return L("Le mod n'était pas installé dans ce dossier.", "The mod was not installed in this folder.");
+        return autresMods ? L("Mod retiré. BepInEx est conservé car d'autres mods l'utilisent.", "Mod removed. BepInEx is kept because other mods use it.") : L("Mod retiré : le jeu est revenu à son état d'origine.", "Mod removed: the game is back to its original state.");
     }
 
     /// <summary>Efface la copie laissée dans le jeu, même si c'est elle qui tourne.</summary>

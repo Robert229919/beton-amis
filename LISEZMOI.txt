@@ -40,3 +40,11 @@ Le mod utilise BepInEx 5.4.23.6 (https://github.com/BepInEx/BepInEx).
 
 Projet amateur non officiel, fourni sans aucune garantie. Conditions :
 https://github.com/Robert229919/beton-amis/blob/main/CONDITIONS.md
+
+--- ENGLISH ---
+Close the game, run BetonAmis.exe, pick English, click Install, then Finish.
+Be Steam friends. In game press F1 (or the "Beton Amis" button in the menus), create a lobby,
+invite your friends. T opens the chat. The language can be changed in the panel.
+Teleporting switches your run to practice mode: its time is never saved.
+To remove the mod, run BetonAmis.exe again and click Uninstall.
+Unofficial fan project, no warranty: https://github.com/Robert229919/beton-amis/blob/main/CONDITIONS.md

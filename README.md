@@ -11,6 +11,7 @@
 - **Partir en même temps** : « Repartir de zéro ensemble » remet tout le monde en bas avec le chrono à zéro, après accord de chacun.
 - **Rejoindre un ami** : « Aller vers » vous téléporte à côté de lui.
 - **Voir qui est en scout** : un ami en mode scout apparaît translucide.
+- **Français ou anglais** : choix à l'installation, modifiable dans le panneau.
 - **Rester à jour** : le mod prévient au lancement quand une nouvelle version existe et l'installe en un clic.
 
 ![Le panneau du mod](docs/panneau.jpg)
@@ -59,7 +60,7 @@ Licences des composants fournis : [LICENCES-TIERCES.txt](LICENCES-TIERCES.txt).
 
 ## In English
 
-Unofficial mod to see your friends climbing the same BETON BRUTAL map: Steam invites, names and colours, chat, synchronised restart, teleport (practice mode only) and one-click updates. The in-game interface is in French. Download `BetonAmis.exe` from [Releases](../../releases/latest).
+Unofficial mod to see your friends climbing the same BETON BRUTAL map: Steam invites, names and colours, chat, synchronised restart, teleport (practice mode only) and one-click updates. The installer and the game interface are available in English. Download `BetonAmis.exe` from [Releases](../../releases/latest).
 
 ---
 
