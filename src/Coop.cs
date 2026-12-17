@@ -165,6 +165,7 @@ namespace BetonAmis
             lobby = l;
             status = L("Dans le salon.", "In the lobby.");
             AddChat(L("* Salon prêt. ", "* Lobby ready. ") + Plugin.ChatKey.Value + L(" pour écrire, ", " to chat, ") + ShortcutName() + L(" pour le panneau.", " for the panel."));
+            AddChat(L("* Clic molette : montrer un endroit à tes amis.", "* Middle click: ping a spot for your friends."));
         }
 
         private void Leave()
@@ -176,6 +177,7 @@ namespace BetonAmis
                 lobby = null;
                 status = L("Aucun salon.", "No lobby.");
             }
+            pings.Clear();
             sync = null;
             startAt = 0f;
             teleportTarget = null;
@@ -265,6 +267,7 @@ namespace BetonAmis
             else if (mode is CustomMapGameMode) inCustomMap = true;
 
             Keys();
+            PingKey();
             // Le jeu peut changer d'écran entre-temps : le voile doit rester au-dessus.
             if (panelOpen || chatOpen || updatePrompt) RaiseShields();
             AssignColors();

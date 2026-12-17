@@ -4,7 +4,7 @@ using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
 
-[assembly: System.Reflection.AssemblyVersion("1.5.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.6.0.0")]
 
 namespace BetonAmis
 {
@@ -12,7 +12,7 @@ namespace BetonAmis
     public class Plugin : BaseUnityPlugin
     {
         public const string Id = "fr.betonamis.coop";
-        public const string Version = "1.5.0";
+        public const string Version = "1.6.0";
 
         internal static ManualLogSource Log;
         internal static string Location;

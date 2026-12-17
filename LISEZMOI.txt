@@ -12,6 +12,7 @@ JOUER
 - Les amis acceptent l'invitation. Sinon : l'hôte clique sur "Copier le code du salon",
   l'envoie, et les amis le collent dans "Code" puis "Rejoindre".
 - T : chat (Entrée envoie, Échap annule).
+- Clic molette : montrer un endroit à vos amis (repère visible 8 secondes).
 - On ne voit le personnage d'un ami que s'il est sur la même carte.
 - Chaque joueur reçoit automatiquement une couleur différente.
 - La jauge à droite montre la hauteur de chacun sur la tour.
@@ -44,7 +45,7 @@ https://github.com/Robert229919/beton-amis/blob/main/CONDITIONS.md
 --- ENGLISH ---
 Close the game, run BetonAmis.exe, pick English, click Install, then Finish.
 Be Steam friends. In game press F1 (or the "Beton Amis" button in the menus), create a lobby,
-invite your friends. T opens the chat. The language can be changed in the panel.
+invite your friends. T opens the chat. Middle click pings a spot. The language can be changed in the panel.
 Teleporting switches your run to practice mode: its time is never saved.
 To remove the mod, run BetonAmis.exe again and click Uninstall.
 Unofficial fan project, no warranty: https://github.com/Robert229919/beton-amis/blob/main/CONDITIONS.md

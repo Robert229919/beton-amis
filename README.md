@@ -11,6 +11,7 @@
 - **Partir en même temps** : « Repartir de zéro ensemble » remet tout le monde en bas avec le chrono à zéro, après accord de chacun.
 - **Rejoindre un ami** : « Aller vers » vous téléporte à côté de lui.
 - **Voir qui est en scout** : un ami en mode scout apparaît translucide.
+- **Montrer un endroit** : clic molette, vos amis voient un repère à travers les murs et entendent un petit son.
 - **Français ou anglais** : choix à l'installation, modifiable dans le panneau.
 - **Rester à jour** : le mod prévient au lancement quand une nouvelle version existe et l'installe en un clic.
 
@@ -36,6 +37,7 @@ Le programme n'est pas signé : Windows peut afficher « Windows a protégé vot
 |---|---|
 | Ouvrir le panneau (met votre chrono en pause) | F1, ou la touche de votre choix |
 | Écrire dans le chat | T, puis Entrée |
+| Montrer un endroit (ping) | Clic molette |
 | Changer la touche du panneau | « Ouvrir avec... Changer » dans le panneau |
 
 **Téléportation et classement.** Se téléporter fait passer votre partie en mode entraînement du jeu : son temps n'est jamais enregistré, ni sur votre PC ni au classement. Le mod vous prévient avant.
@@ -60,7 +62,7 @@ Licences des composants fournis : [LICENCES-TIERCES.txt](LICENCES-TIERCES.txt).
 
 ## In English
 
-Unofficial mod to see your friends climbing the same BETON BRUTAL map: Steam invites, names and colours, chat, synchronised restart, teleport (practice mode only) and one-click updates. The installer and the game interface are available in English. Download `BetonAmis.exe` from [Releases](../../releases/latest).
+Unofficial mod to see your friends climbing the same BETON BRUTAL map: Steam invites, names and colours, chat, synchronised restart, middle-click pings, teleport (practice mode only) and one-click updates. The installer and the game interface are available in English. Download `BetonAmis.exe` from [Releases](../../releases/latest).
 
 ---
 

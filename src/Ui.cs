@@ -153,6 +153,7 @@ namespace BetonAmis
 
             string map = CurrentMap();
             if (map != "" && (lobby.HasValue || remotes.Count > 0)) DrawGauge(width, height, map);
+            if (map != "" && lobby.HasValue) DrawPings(width, height, map);
 
             // Dans les menus, un bouton ouvre le panneau : utile si la touche manque sur le clavier.
             if (!panelOpen && !chatOpen && !updatePrompt && map == "" &&
@@ -332,6 +333,13 @@ namespace BetonAmis
             Fill(new Rect(x - 12f, top - 1f, 24f, 2f), Yellow);
             Fill(new Rect(x - 12f, bottom - 1f, 24f, 2f), Yellow);
             GUI.Label(new Rect(x - 60f, top - 30f, 72f, 20f), Mathf.FloorToInt(max) + " M", gaugeText);
+
+            foreach (var pair in pings)
+            {
+                if (pair.Value.Map != map || Time.unscaledTime - pair.Value.Born > PingDuration || diamond == null) continue;
+                float py = Mathf.Lerp(bottom, top, Mathf.Clamp01((pair.Value.Position.y - 0.5f) / max));
+                Diamond(new Vector2(x + 14f, py), 6f, Avatar.Palette[ColorOf(pair.Key)], diamond);
+            }
 
             // Du plus haut au plus bas : les étiquettes trop proches se poussent vers le bas.
             float lastLabel = -100f;

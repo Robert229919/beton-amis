@@ -34,7 +34,7 @@ Vous utilisez ce logiciel **à vos propres risques**. Rien dans ces conditions n
 
 ## 7. Données
 
-Le mod n'envoie rien à l'auteur et n'utilise aucun serveur à lui. À chaque lancement du jeu, il interroge GitHub pour savoir si une nouvelle version existe ; GitHub reçoit alors, comme pour toute visite, l'adresse IP de votre ordinateur. Une mise à jour n'est téléchargée que si vous cliquez pour l'accepter. Il transmet aux membres de votre salon, par les services de Steam, votre pseudo Steam, votre position dans le jeu, la carte en cours et vos messages de chat.
+Le mod n'envoie rien à l'auteur et n'utilise aucun serveur à lui. À chaque lancement du jeu, il interroge GitHub pour savoir si une nouvelle version existe ; GitHub reçoit alors, comme pour toute visite, l'adresse IP de votre ordinateur. Une mise à jour n'est téléchargée que si vous cliquez pour l'accepter. Il transmet aux membres de votre salon, par les services de Steam, votre pseudo Steam, votre position dans le jeu, la carte en cours, les endroits que vous signalez et vos messages de chat.
 
 ## 8. Demande des ayants droit
 

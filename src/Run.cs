@@ -100,6 +100,7 @@ namespace BetonAmis
 
         private void OnSync(ulong from, string name, string message)
         {
+            if (message.StartsWith("ping|")) { ReceivePing(from, name, message); return; }
             var parts = message.Split('|');
             if (parts.Length != 2) return;
             if (parts[0] == "propose")
