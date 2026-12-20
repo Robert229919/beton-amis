@@ -13,3 +13,5 @@
 !installeur/*.cs
 !docs/
 !docs/*.jpg
+!src/chargeurs/
+!src/chargeurs/*.cs
