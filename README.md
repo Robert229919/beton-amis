@@ -27,6 +27,15 @@ Pour retirer le mod, relancez le programme (une copie est dans le dossier du jeu
 
 Le programme n'est pas signé : Windows peut afficher « Windows a protégé votre ordinateur » et un antivirus peut réagir à `winhttp.dll`, qui sert à charger le mod. En cas de doute, ne l'exécutez pas : tout le code est ici et vous pouvez le compiler vous-même.
 
+### Avec MelonLoader
+
+Le mod existe aussi pour [MelonLoader](https://github.com/LavaGang/MelonLoader) (version 0.7.4 essayée). Deux façons :
+
+- Lancez `BetonAmis.exe` : s'il trouve MelonLoader dans le jeu (et pas BepInEx), il pose le mod dans le dossier `Mods`. Il n'installe jamais MelonLoader lui-même.
+- Ou copiez `BetonAmis-MelonLoader.dll` (page [Releases](../../releases/latest)) dans le dossier `Mods` du jeu.
+
+MelonLoader et BepInEx ne peuvent pas être installés ensemble dans le même jeu. Les joueurs peuvent en revanche utiliser chacun le chargeur de leur choix : seule la version du mod doit être la même. MelonLoader est un programme tiers, à télécharger sur sa page officielle ; certains antivirus signalent son fichier `winhttp.dll`, ce n'est pas un fichier de ce mod.
+
 ## Jouer
 
 1. Soyez amis sur Steam, avec la même version du mod.
@@ -44,14 +53,14 @@ Le programme n'est pas signé : Windows peut afficher « Windows a protégé vot
 
 ## État du projet
 
-Les positions, pseudos et couleurs ont été essayés entre deux PC. Le départ ensemble, la téléportation et le mode scout n'ont été essayés qu'avec des joueurs simulés. Les cartes personnalisées et BETON BATH n'ont pas été essayés.
+La version MelonLoader a été essayée en jeu avec des joueurs simulés (chargement, réglages, panneau, chrono, ping, mise à jour), pas entre deux PC. Les positions, pseudos et couleurs ont été essayés entre deux PC avec la version BepInEx. Le départ ensemble, la téléportation et le mode scout n'ont été essayés qu'avec des joueurs simulés. Les cartes personnalisées et BETON BATH n'ont pas été essayés.
 
 ## Compiler
 
-Il faut le jeu, [BepInEx 5.4.23.6 x64](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6) décompressé dans le dossier du jeu, et le SDK .NET.
+Il faut le jeu, [BepInEx 5.4.23.6 x64](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6) décompressé dans le dossier du jeu, et le SDK .NET. Pour la version MelonLoader, indiquez aussi le dossier de [MelonLoader.x64.zip](https://github.com/LavaGang/MelonLoader/releases) décompressé (celui qui contient `MelonLoader\net35`).
 
 ```powershell
-.\compiler.ps1
+.\compiler.ps1 -Melon <dossier MelonLoader décompressé>
 ```
 
 ```powershell
@@ -62,7 +71,7 @@ Licences des composants fournis : [LICENCES-TIERCES.txt](LICENCES-TIERCES.txt).
 
 ## In English
 
-Unofficial mod to see your friends climbing the same BETON BRUTAL map: Steam invites, names and colours, chat, synchronised restart, middle-click pings, teleport (practice mode only) and one-click updates. The installer and the game interface are available in English. Download `BetonAmis.exe` from [Releases](../../releases/latest).
+Unofficial mod to see your friends climbing the same BETON BRUTAL map: Steam invites, names and colours, chat, synchronised restart, middle-click pings, teleport (practice mode only) and one-click updates. The installer and the game interface are available in English. Download `BetonAmis.exe` from [Releases](../../releases/latest). It also works with MelonLoader: the installer puts the mod in `Mods` when MelonLoader is found, or copy `BetonAmis-MelonLoader.dll` there yourself (it never installs MelonLoader).
 
 ---
 

@@ -52,11 +52,12 @@ namespace BetonAmis
             if (!tag.Success || !Version.TryParse(tag.Groups[1].Value, out var latest)) return;
             Plugin.Log.LogInfo("Dernière version publiée : " + latest);
             if (latest <= new Version(Plugin.Version)) return;
-            var file = Regex.Match(json, "\"name\"\\s*:\\s*\"BetonAmis\\.dll\"");
+            var asset = Regex.Escape(Plugin.AssetName);
+            var file = Regex.Match(json, "\"name\"\\s*:\\s*\"" + asset + "\"");
             if (!file.Success) return;
             var rest = json.Substring(file.Index);
             var digest = Regex.Match(rest, "\"digest\"\\s*:\\s*\"(sha256:[0-9a-f]{64})\"");
-            var url = Regex.Match(rest, "\"browser_download_url\"\\s*:\\s*\"([^\"]+/BetonAmis\\.dll)\"");
+            var url = Regex.Match(rest, "\"browser_download_url\"\\s*:\\s*\"([^\"]+/" + asset + ")\"");
             if (!digest.Success || !url.Success || !url.Groups[1].Value.StartsWith(Downloads, StringComparison.Ordinal)) return;
             update = new Asset { browser_download_url = url.Groups[1].Value, digest = digest.Groups[1].Value };
             updateVersion = latest.ToString();

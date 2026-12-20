@@ -37,7 +37,9 @@ ENLEVER LE MOD
 Ferme le jeu, relance BetonAmis.exe (une copie est dans le dossier du jeu), clique sur Désinstaller.
 
 Tout le monde doit avoir la même version du mod.
-Le mod utilise BepInEx 5.4.23.6 (https://github.com/BepInEx/BepInEx).
+Le mod utilise BepInEx 5.4.23.6 (https://github.com/BepInEx/BepInEx), ou MelonLoader si
+c'est lui qui est déjà installé dans le jeu : BetonAmis.exe pose alors le mod dans le dossier
+Mods (ou copie BetonAmis-MelonLoader.dll dans Mods). Les deux chargeurs ne vont pas ensemble.
 
 Projet amateur non officiel, fourni sans aucune garantie. Conditions :
 https://github.com/Robert229919/beton-amis/blob/main/CONDITIONS.md
@@ -48,4 +50,5 @@ Be Steam friends. In game press F1 (or the "Beton Amis" button in the menus), cr
 invite your friends. T opens the chat. Middle click pings a spot. The language can be changed in the panel.
 Teleporting switches your run to practice mode: its time is never saved.
 To remove the mod, run BetonAmis.exe again and click Uninstall.
+MelonLoader users: the installer puts the mod in the Mods folder (it never installs MelonLoader), or copy BetonAmis-MelonLoader.dll there yourself.
 Unofficial fan project, no warranty: https://github.com/Robert229919/beton-amis/blob/main/CONDITIONS.md

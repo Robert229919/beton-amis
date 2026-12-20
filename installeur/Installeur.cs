@@ -14,31 +14,50 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Beton Amis")]
 [assembly: AssemblyProduct("Beton Amis")]
-[assembly: AssemblyVersion("1.6.0.0")]
+[assembly: AssemblyVersion("1.7.0.0")]
 
 static class Programme
 {
     const string NomDuJeu = "BETON BRUTAL";
     const string Executable = "BetonBrutal.exe";
+    // Deux chargeurs possibles : BepInEx (installé par ce programme) ou MelonLoader (déjà présent chez le joueur).
     const string Plugin = @"BepInEx\plugins\BetonAmis.dll";
+    const string PluginMelon = @"Mods\BetonAmis-MelonLoader.dll";
     const string NomCopie = "BetonAmis.exe";
     const string FichierLangue = @"BepInEx\plugins\BetonAmis.lang"; // lu par le mod
+    const string FichierLangueMelon = @"Mods\BetonAmis.lang";
 
     static bool anglais;
 
     static string L(string fr, string en) { return anglais ? en : fr; }
 
+    /// <summary>MelonLoader est-il en place dans ce jeu, sans BepInEx ? Dans ce cas le mod va dans le dossier Mods.</summary>
+    static bool UtiliseMelon(string dossier)
+    {
+        if (string.IsNullOrEmpty(dossier)) return false;
+        bool melon = File.Exists(Path.Combine(dossier, @"MelonLoader\net35\MelonLoader.dll")) || File.Exists(Path.Combine(dossier, @"MelonLoader\net6\MelonLoader.dll"));
+        bool bepinex = File.Exists(Path.Combine(dossier, @"BepInEx\core\BepInEx.dll"));
+        return melon && !bepinex;
+    }
+
+    /// <summary>Le fichier de langue de la version installée (BepInEx par défaut).</summary>
+    static string CheminLangue(string dossier)
+    {
+        bool melon = File.Exists(Path.Combine(dossier, PluginMelon)) && !File.Exists(Path.Combine(dossier, Plugin));
+        return Path.Combine(dossier, melon ? FichierLangueMelon : FichierLangue);
+    }
+
     /// <summary>La langue déjà choisie pour ce jeu, sinon celle de Windows.</summary>
     static bool LangueAnglaise(string dossier)
     {
-        if (!string.IsNullOrEmpty(dossier) && File.Exists(Path.Combine(dossier, FichierLangue)))
-            return File.ReadAllText(Path.Combine(dossier, FichierLangue)).Trim() == "en";
+        if (!string.IsNullOrEmpty(dossier) && File.Exists(CheminLangue(dossier)))
+            return File.ReadAllText(CheminLangue(dossier)).Trim() == "en";
         return CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "fr";
     }
 
     static void EcrireLangue(string dossier)
     {
-        File.WriteAllText(Path.Combine(dossier, FichierLangue), anglais ? "en" : "fr");
+        File.WriteAllText(CheminLangue(dossier), anglais ? "en" : "fr");
     }
 
     static readonly Color Jaune = Color.FromArgb(245, 197, 24);
@@ -214,13 +233,14 @@ static class Programme
 
     static bool EstInstalle(string dossier)
     {
-        return !string.IsNullOrEmpty(dossier) && File.Exists(Path.Combine(dossier, Plugin));
+        return !string.IsNullOrEmpty(dossier) && (File.Exists(Path.Combine(dossier, Plugin)) || File.Exists(Path.Combine(dossier, PluginMelon)));
     }
 
     /// <summary>Le mod installé est-il au moins aussi récent que celui de ce programme ? (Il se met aussi à jour depuis le jeu.)</summary>
     static bool AJour(string dossier)
     {
-        var installee = AssemblyName.GetAssemblyName(Path.GetFullPath(Path.Combine(dossier, Plugin))).Version;
+        string fichier = File.Exists(Path.Combine(dossier, Plugin)) ? Plugin : PluginMelon;
+        var installee = AssemblyName.GetAssemblyName(Path.GetFullPath(Path.Combine(dossier, fichier))).Version;
         return installee >= Assembly.GetExecutingAssembly().GetName().Version;
     }
 
@@ -293,8 +313,25 @@ static class Programme
         return false;
     }
 
+    /// <summary>MelonLoader est déjà là : seul le mod est posé dans Mods. Ce programme n'installe jamais MelonLoader.</summary>
+    static string InstallerPourMelon(string dossier)
+    {
+        using (var flux = Assembly.GetExecutingAssembly().GetManifestResourceStream("melon.dll"))
+        {
+            string cible = Path.Combine(dossier, PluginMelon);
+            Directory.CreateDirectory(Path.GetDirectoryName(cible));
+            using (var sortie = File.Create(cible)) flux.CopyTo(sortie);
+        }
+        EcrireLangue(dossier);
+        string copie = Path.GetFullPath(Path.Combine(dossier, NomCopie));
+        if (!copie.Equals(Path.GetFullPath(Application.ExecutablePath), StringComparison.OrdinalIgnoreCase))
+            File.Copy(Application.ExecutablePath, copie, true);
+        return L("Mod installé pour MelonLoader. Lance le jeu : F1, ou le bouton « Beton Amis » en bas du menu.", "Mod installed for MelonLoader. Start the game: press F1, or the \"Beton Amis\" button at the bottom of the menu.");
+    }
+
     static string Installer(string dossier)
     {
+        if (UtiliseMelon(dossier)) return InstallerPourMelon(dossier);
         // Un chargeur BepInEx déjà en place (autres mods) est conservé tel quel.
         bool dejaLa = File.Exists(Path.Combine(dossier, @"BepInEx\core\BepInEx.dll")) && File.Exists(Path.Combine(dossier, "winhttp.dll"));
         using (var flux = Assembly.GetExecutingAssembly().GetManifestResourceStream("mod.zip"))
@@ -320,6 +357,21 @@ static class Programme
 
     static string Retirer(string dossier)
     {
+        // Version MelonLoader : on retire seulement le mod, MelonLoader reste en place.
+        string melon = Path.Combine(dossier, PluginMelon);
+        if (File.Exists(melon) || File.Exists(melon + ".old"))
+        {
+            bool etait = File.Exists(melon);
+            File.Delete(melon);
+            File.Delete(melon + ".old");
+            string langueMelon = Path.Combine(dossier, FichierLangueMelon);
+            if (File.Exists(langueMelon)) File.Delete(langueMelon);
+            if (!File.Exists(Path.Combine(dossier, Plugin)))
+            {
+                SupprimerCopie(dossier);
+                return etait ? L("Mod retiré. MelonLoader est conservé.", "Mod removed. MelonLoader is kept.") : L("Le mod n'était pas installé dans ce dossier.", "The mod was not installed in this folder.");
+            }
+        }
         string plugin = Path.Combine(dossier, Plugin);
         bool present = File.Exists(plugin);
         if (present) File.Delete(plugin);

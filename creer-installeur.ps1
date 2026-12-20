@@ -30,7 +30,7 @@ $commun = '/nologo', '/target:winexe', '/optimize', '/codepage:65001',
     '/r:System.Windows.Forms.dll', '/r:System.Drawing.dll',
     '/r:System.IO.Compression.dll', '/r:System.IO.Compression.FileSystem.dll'
 
-& $csc @commun "/resource:$zip,mod.zip" "/out:$sortie\BetonAmis.exe" $source
-Copy-Item "$build\BetonAmis.dll" $sortie -Force
+& $csc @commun "/resource:$zip,mod.zip" "/resource:$build\BetonAmis-MelonLoader.dll,melon.dll" "/out:$sortie\BetonAmis.exe" $source
 if ($LASTEXITCODE -ne 0) { throw 'Installeur : échec.' }
+Copy-Item "$build\BetonAmis.dll", "$build\BetonAmis-MelonLoader.dll" $sortie -Force
 Get-ChildItem $sortie | ForEach-Object { '{0}  {1:N0} Ko' -f $_.Name, ($_.Length / 1KB) }
